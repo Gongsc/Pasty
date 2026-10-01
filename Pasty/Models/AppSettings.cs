@@ -21,6 +21,8 @@ public class AppSettings
     public bool OverrideCtrlV { get; set; } = true;
     public bool AutoStart { get; set; }
     public bool HideMainWindowOnDeactivate { get; set; } = true;
+    public int? MainWindowX { get; set; }
+    public int? MainWindowY { get; set; }
     public int Theme { get; set; } = 0;                  // 0 跟随系统 1 浅色 2 深色
     public string Language { get; set; } = string.Empty; // 空值首次启动时：中文系统用中文，其余系统用英文
 

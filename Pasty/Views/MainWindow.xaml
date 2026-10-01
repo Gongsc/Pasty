@@ -218,6 +218,13 @@
                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" x:Name="PreviewActions">
                         <!-- 这几个按钮的可访问名必须显式写：内容是 StackPanel（图标 + 文字）而不是一个字符串，
                              UIA 不会从子孙 TextBlock 里聚合出 Name，读屏软件只能念出个空按钮 -->
+                        <Button x:Name="SaveImageButton" x:Uid="MainSaveImageButton" Click="SaveImage_Click"
+                                Visibility="Collapsed" AutomationProperties.Name="另存为">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <FontIcon FontFamily="Segoe MDL2 Assets" Glyph="&#xE792;" FontSize="13" />
+                                <TextBlock x:Uid="MainSaveImageText" Text="另存为" FontSize="12" />
+                            </StackPanel>
+                        </Button>
                         <Button x:Name="CopyButton" x:Uid="MainCopyButton" Click="CopyPreview_Click" AutomationProperties.Name="复制">
                             <StackPanel Orientation="Horizontal" Spacing="6">
                                 <FontIcon FontFamily="{ThemeResource SymbolThemeFontFamily}" Glyph="&#xE8C8;" FontSize="13" />

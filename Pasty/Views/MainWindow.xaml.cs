@@ -6,6 +6,7 @@ using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
+using Microsoft.UI.Windowing;
 using Windows.Graphics;
 using Pasty.Models;
 using Pasty.Services;
@@ -34,6 +35,7 @@ public sealed partial class MainWindow : Window
     private const int WindowHeight = 680;
 
     private bool _suppressSelection;
+    private bool _savingImage;
     private readonly ObservableCollection<object> _rows = new();
     private ClipItem? _selectedItem;
     private readonly IntPtr _hwnd;
@@ -57,6 +59,7 @@ public sealed partial class MainWindow : Window
         UpdateGroups();
 
         SearchBox.KeyDown += SearchBox_KeyDown;
+        RootGrid.PreviewKeyDown += RootGrid_PreviewKeyDown;
         // ListViewItem 会先处理 Enter 和方向键，普通 KeyDown 有时收不到；预览事件在它之前拦截。
         ItemsList.PreviewKeyDown += ItemsList_KeyDown;
 
@@ -64,13 +67,13 @@ public sealed partial class MainWindow : Window
         {
             // “关闭”仍然是隐藏到托盘，后台剪贴板监听不能随主窗口失焦退出。
             if (e.WindowActivationState == WindowActivationState.Deactivated &&
-                App.Settings.HideMainWindowOnDeactivate)
-                AppWindow.Hide();
+                App.Settings.HideMainWindowOnDeactivate && !_savingImage)
+                HideMainWindow();
         };
         AppWindow.Closing += (s, e) =>
         {
             e.Cancel = true;
-            AppWindow.Hide();
+            HideMainWindow();
         };
         UpdateThemeIcon();
         // 图标配色与置灰文字是代码里按当前窗口主题取的（见 KindBrush），模板又是 OneTime 绑定，
@@ -126,9 +129,49 @@ public sealed partial class MainWindow : Window
 
     public void ShowMainWindow()
     {
+        if (!AppWindow.IsVisible) RestoreWindowPosition();
         AppWindow.Show(activateWindow: true);
         Activate();
         EnsureSelection();
+    }
+
+    private void RestoreWindowPosition()
+    {
+        var saved = App.Settings.MainWindowX is int x && App.Settings.MainWindowY is int y
+            ? new PointInt32(x, y)
+            : (PointInt32?)null;
+        var area = saved is PointInt32 point
+            ? DisplayArea.GetFromPoint(point, DisplayAreaFallback.Nearest)
+            : DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Primary);
+        var work = area.WorkArea;
+
+        // 先移到目标显示器再按它的 DPI 取尺寸，避免混合缩放时用上一块屏幕的比例居中。
+        AppWindow.Move(saved ?? new PointInt32(work.X, work.Y));
+        AppWindow.Resize(Scaled(WindowWidth, WindowHeight));
+        var size = AppWindow.Size;
+        var position = saved ?? new PointInt32(
+            work.X + Math.Max(0, (work.Width - size.Width) / 2),
+            work.Y + Math.Max(0, (work.Height - size.Height) / 2));
+        // 显示器拔掉或工作区变小时，把旧位置收回可见范围，避免窗口无法找回。
+        position.X = Math.Clamp(position.X, work.X, work.X + Math.Max(0, work.Width - size.Width));
+        position.Y = Math.Clamp(position.Y, work.Y, work.Y + Math.Max(0, work.Height - size.Height));
+        AppWindow.Move(position);
+    }
+
+    private void HideMainWindow()
+    {
+        if (AppWindow.IsVisible && AppWindow.Presenter is OverlappedPresenter
+            { State: OverlappedPresenterState.Restored })
+        {
+            var position = AppWindow.Position;
+            if (App.Settings.MainWindowX != position.X || App.Settings.MainWindowY != position.Y)
+            {
+                App.Settings.MainWindowX = position.X;
+                App.Settings.MainWindowY = position.Y;
+                App.Settings.Save();
+            }
+        }
+        AppWindow.Hide();
     }
 
     /// <summary>
@@ -410,6 +453,9 @@ public sealed partial class MainWindow : Window
         // 内容已经不在了就写不进剪贴板，粘/复制按下去只会静默失败，不如直接禁用
         CopyButton.IsEnabled = item.CanWriteToClipboard;
         PasteButton.IsEnabled = item.CanWriteToClipboard;
+        SaveImageButton.Visibility = item.Type == ClipType.Image ? Visibility.Visible : Visibility.Collapsed;
+        SaveImageButton.IsEnabled = item.CanWriteToClipboard && !_savingImage;
+        ToolTipService.SetToolTip(SaveImageButton, item.CanWriteToClipboard ? null : item.ReadinessHint);
         ToolTipService.SetToolTip(PasteButton, item.CanWriteToClipboard ? null : item.ReadinessHint);
         ToolTipService.SetToolTip(CopyButton, item.CanWriteToClipboard ? null : item.ReadinessHint);
 
@@ -461,6 +507,58 @@ public sealed partial class MainWindow : Window
         // 没有选中条目时两个按钮都没对象可粘，跟着置灰
         CopyButton.IsEnabled = false;
         PasteButton.IsEnabled = false;
+        SaveImageButton.Visibility = Visibility.Collapsed;
+    }
+
+    private async void SaveImage_Click(object sender, RoutedEventArgs e)
+    {
+        if (_savingImage || ItemsList.SelectedItem is not ClipItem { Type: ClipType.Image } item ||
+            !item.CanWriteToClipboard || item.ImagePath is not string sourcePath) return;
+
+        _savingImage = true;
+        SaveImageButton.IsEnabled = false;
+        try
+        {
+            var picker = new Windows.Storage.Pickers.FileSavePicker
+            {
+                SuggestedStartLocation = Windows.Storage.Pickers.PickerLocationId.PicturesLibrary,
+                SuggestedFileName = $"Pasty-{DateTime.Now:yyyyMMdd-HHmmss}",
+                DefaultFileExtension = ".png",
+            };
+            // unpackaged 桌面应用必须绑定所属窗口，否则系统文件选择器无法打开。
+            InitializeWithWindow.Initialize(picker, _hwnd);
+            picker.FileTypeChoices.Add(Localization.Get("PngImage"), new List<string> { ".png" });
+            var destination = await picker.PickSaveFileAsync();
+            if (destination == null) return;
+            if (string.Equals(Path.GetFullPath(sourcePath), Path.GetFullPath(destination.Path),
+                StringComparison.OrdinalIgnoreCase)) return;
+
+            // 直接复制已有 PNG，避免重新编码损失透明度；磁盘读写不能阻塞键盘钩子的消息泵。
+            await using var source = new FileStream(sourcePath, FileMode.Open, FileAccess.Read,
+                FileShare.Read, 81920, useAsync: true);
+            using var output = await destination.OpenStreamForWriteAsync();
+            output.SetLength(0);
+            await source.CopyToAsync(output);
+            await output.FlushAsync();
+        }
+        catch (Exception)
+        {
+            var dialog = new ContentDialog
+            {
+                XamlRoot = RootGrid.XamlRoot,
+                RequestedTheme = RootGrid.ActualTheme,
+                Title = Localization.Get("SaveImageFailedTitle"),
+                Content = Localization.Get("SaveImageFailed"),
+                CloseButtonText = Localization.Get("Close"),
+            };
+            await dialog.ShowAsync();
+        }
+        finally
+        {
+            _savingImage = false;
+            SaveImageButton.IsEnabled = ItemsList.SelectedItem is ClipItem { Type: ClipType.Image } selected &&
+                selected.CanWriteToClipboard;
+        }
     }
 
     private async void CopyPreview_Click(object sender, RoutedEventArgs e)
@@ -561,6 +659,15 @@ public sealed partial class MainWindow : Window
     }
 
     // ---------- 键盘 ----------
+
+    private void RootGrid_PreviewKeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        // 在子控件处理按键前统一响应，搜索框、列表和编辑框有焦点时都能隐藏到托盘。
+        // 保存图片期间让文件选择器或错误对话框自行处理 Esc，避免连带隐藏主窗口。
+        if (e.Key != Windows.System.VirtualKey.Escape || _savingImage) return;
+        e.Handled = true;
+        HideMainWindow();
+    }
 
     private void SearchBox_KeyDown(object sender, KeyRoutedEventArgs e)
     {

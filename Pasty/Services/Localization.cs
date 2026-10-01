@@ -44,6 +44,14 @@ public static class Localization
 
     public static string Get(string key) => (IsEnglish, key) switch
     {
+        (true, "PngImage") => "PNG image",
+        (true, "SaveImageFailedTitle") => "Could not save image",
+        (true, "SaveImageFailed") => "The image may no longer exist, or the destination cannot be written. Please choose another location and try again.",
+        (true, "Close") => "Close",
+        (_, "PngImage") => "PNG 图片",
+        (_, "SaveImageFailedTitle") => "图片保存失败",
+        (_, "SaveImageFailed") => "图片可能已不存在，或目标位置无法写入。请选择其他位置重试。",
+        (_, "Close") => "关闭",
         (true, "SettingsTitle") => "Pasty — Settings",
         (true, "SettingsAbout") => "Pasty v{0} · All data stays on this device; only update checks access the network · GNU GPL v3",
         (true, "RestartLanguage") => "The language change will take effect after restarting Pasty.",

@@ -96,4 +96,6 @@
   <data name="TrayAboutText.Text" xml:space="preserve"><value>关于</value></data>
   <data name="TrayExit.AutomationProperties.Name" xml:space="preserve"><value>退出</value></data>
   <data name="TrayExitText.Text" xml:space="preserve"><value>退出</value></data>
+  <data name="MainSaveImageButton.AutomationProperties.Name" xml:space="preserve"><value>另存为</value></data>
+  <data name="MainSaveImageText.Text" xml:space="preserve"><value>另存为</value></data>
 </root>
