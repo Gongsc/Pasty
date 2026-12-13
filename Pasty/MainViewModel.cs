@@ -4,6 +4,8 @@ using Pasty.Services;
 
 namespace Pasty;
 
+public enum HistoryFilter { All, Text, Image, Link, File }
+
 /// <summary>维护全部条目（直接以 StorageService.Items 为唯一数据源），并派生“置顶/最近”两个分组集合。</summary>
 public class MainViewModel
 {
@@ -157,11 +159,31 @@ public class MainViewModel
         RebuildGroups();
     }
 
+    public HistoryFilter TypeFilter { get; private set; }
+
+    public void SetTypeFilter(HistoryFilter filter)
+    {
+        if (TypeFilter == filter) return;
+        TypeFilter = filter;
+        RebuildGroups();
+    }
+
+    private bool MatchesType(ClipItem item) => TypeFilter switch
+    {
+        HistoryFilter.Text => item.Type == ClipType.Text && item.Kind == ContentKind.Text,
+        HistoryFilter.Link => item.Type == ClipType.Text && item.Kind == ContentKind.Link,
+        HistoryFilter.Image => item.Type == ClipType.Image ||
+            (item.Type == ClipType.File && item.FilePaths.Any(ContentKindInfo.IsImageFileName)),
+        HistoryFilter.File => item.Type == ClipType.File,
+        _ => true,
+    };
+
     private void RebuildGroups()
     {
-        var filtered = string.IsNullOrWhiteSpace(_filter)
+        bool search = !string.IsNullOrWhiteSpace(_filter);
+        var filtered = !search && TypeFilter == HistoryFilter.All
             ? All
-            : All.Where(i => Matches(i, _filter)).ToList();
+            : All.Where(i => MatchesType(i) && (!search || Matches(i, _filter))).ToList();
 
         void Sync(ObservableCollection<ClipItem> target, IEnumerable<ClipItem> source)
         {

@@ -120,6 +120,10 @@ public static class ContentKindInfo
         { "cs", "js", "mjs", "ts", "tsx", "jsx", "py", "java", "go", "rs", "c", "cc", "cpp", "h", "hpp",
           "rb", "php", "html", "css", "xml", "json", "yaml", "yml", "toml", "ini", "sql", "sh", "ipynb", "sln" };
 
+    // 筛选会遍历整个索引，先按扩展名判断，避免逐个探测离线磁盘上的路径。
+    public static bool IsImageFileName(string path) =>
+        Array.IndexOf(ImageExt, Path.GetExtension(path).TrimStart('.').ToLowerInvariant()) >= 0;
+
     /// <summary>
     /// 按扩展名归类。先判可执行再判代码：.py 归代码、.exe 归程序，两者都落在扩展名上，
     /// 顺序反了会把脚本一律显示成“程序”。

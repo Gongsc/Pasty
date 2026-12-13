@@ -7,7 +7,16 @@ public class ClipItem
 {
     public Guid Id { get; set; } = Guid.NewGuid();
     public ClipType Type { get; set; }
-    public string Text { get; set; } = string.Empty;
+    private string _text = string.Empty;
+    public string Text
+    {
+        get => _text;
+        set
+        {
+            _text = value;
+            _kind = null; // 编辑可能使普通文字和链接相互转换，图标和筛选都要重新判断。
+        }
+    }
     public string? ImagePath { get; set; }
 
     /// <summary>复制内容时位于前台的应用进程名。旧索引没有这个字段，界面会显示“未知”。</summary>

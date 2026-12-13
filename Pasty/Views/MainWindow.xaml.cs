@@ -390,9 +390,11 @@ public sealed partial class MainWindow : Window
             ListEmptyHint.Visibility = Visibility.Collapsed;
             return;
         }
-        ListEmptyHint.Text = string.IsNullOrWhiteSpace(App.ViewModel.Filter)
-            ? Localization.Get("EmptyHistory")
-            : Localization.Format("NoMatches", App.ViewModel.Filter);
+        var vm = App.ViewModel;
+        ListEmptyHint.Text = !string.IsNullOrWhiteSpace(vm.Filter)
+            ? Localization.Format("NoMatches", vm.Filter)
+            : Localization.Get(vm.TypeFilter == HistoryFilter.All || vm.TotalCount == 0
+                ? "EmptyHistory" : "EmptyTypeFilter");
         ListEmptyHint.Visibility = Visibility.Visible;
     }
 
@@ -417,6 +419,14 @@ public sealed partial class MainWindow : Window
     {
         if (ItemsList.SelectedItem is ClipItem item)
             _ = PasteItemAsync(item);
+    }
+
+    private void TypeFilter_Click(object sender, RoutedEventArgs e)
+    {
+        var selected = (ToggleButton)sender;
+        foreach (var button in TypeFilters.Children.OfType<ToggleButton>())
+            button.IsChecked = ReferenceEquals(button, selected);
+        App.ViewModel.SetTypeFilter(Enum.Parse<HistoryFilter>((string)selected.Tag));
     }
 
     private void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
@@ -630,7 +640,12 @@ public sealed partial class MainWindow : Window
         _editingItem = null;
 
         // UpdateText 会触发列表重建；_editingItem 已清空，重建不会再把编辑态恢复回来
-        if (save) App.ViewModel.UpdateText(item, text);
+        if (save)
+        {
+            // 保存后可能不再符合当前类型或搜索词，由列表重建决定下一条预览。
+            App.ViewModel.UpdateText(item, text);
+            return;
+        }
 
         // 只读态的界面复位统一由 UpdatePreview / ShowEmptyPreview 里的 ExitEditMode 负责
         if (ItemsList.SelectedItem == item)

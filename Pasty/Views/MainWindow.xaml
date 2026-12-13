@@ -71,12 +71,34 @@
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
                 <TextBox x:Name="SearchBox" x:Uid="MainSearchBox" Margin="0,4,0,8" PlaceholderText="搜索剪贴板历史…"
                          AutomationProperties.Name="搜索剪贴板历史" TextChanged="SearchBox_TextChanged" />
+                <Grid x:Name="TypeFilters" Grid.Row="1" ColumnSpacing="5" Margin="0,0,0,4">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition />
+                        <ColumnDefinition />
+                        <ColumnDefinition />
+                        <ColumnDefinition />
+                        <ColumnDefinition />
+                    </Grid.ColumnDefinitions>
+                    <Grid.Resources>
+                        <Style TargetType="ToggleButton">
+                            <Setter Property="HorizontalAlignment" Value="Stretch" />
+                            <Setter Property="Padding" Value="4,4" />
+                            <Setter Property="FontSize" Value="13" />
+                        </Style>
+                    </Grid.Resources>
+                    <ToggleButton Grid.Column="0" x:Uid="FilterAll" Tag="All" Content="全部" IsChecked="True" Click="TypeFilter_Click" />
+                    <ToggleButton Grid.Column="1" x:Uid="FilterText" Tag="Text" Content="文字" Click="TypeFilter_Click" />
+                    <ToggleButton Grid.Column="2" x:Uid="FilterImage" Tag="Image" Content="图片" Click="TypeFilter_Click" />
+                    <ToggleButton Grid.Column="3" x:Uid="FilterLink" Tag="Link" Content="链接" Click="TypeFilter_Click" />
+                    <ToggleButton Grid.Column="4" x:Uid="FilterFile" Tag="File" Content="文件" Click="TypeFilter_Click" />
+                </Grid>
                 <ListView
-                    x:Name="ItemsList" x:Uid="MainItemsList" Grid.Row="1"
+                    x:Name="ItemsList" x:Uid="MainItemsList" Grid.Row="2"
                     Margin="0,0,0,6"
                     SelectionMode="Single"
                     AutomationProperties.Name="剪贴板历史"
@@ -192,7 +214,7 @@
                 </ListView>
                 <!-- 空列表提示。以前“最近”这个分组标题是无条件加上的，
                      一条历史都没有时界面上只剩一个孤零零的标题，看着像卡在加载中。 -->
-                <TextBlock x:Name="ListEmptyHint" Grid.Row="1" Visibility="Collapsed"
+                <TextBlock x:Name="ListEmptyHint" Grid.Row="2" Visibility="Collapsed"
                            FontSize="12" TextWrapping="Wrap" TextAlignment="Center"
                            Foreground="{ThemeResource TextFillColorTertiaryBrush}"
                            Margin="16,48,16,0" HorizontalAlignment="Center" VerticalAlignment="Top" />
