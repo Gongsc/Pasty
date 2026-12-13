@@ -98,4 +98,18 @@
   <data name="TrayExitText.Text" xml:space="preserve"><value>退出</value></data>
   <data name="MainSaveImageButton.AutomationProperties.Name" xml:space="preserve"><value>另存为</value></data>
   <data name="MainSaveImageText.Text" xml:space="preserve"><value>另存为</value></data>
+  <data name="ImageSaveCopy.Content" xml:space="preserve"><value>保存副本</value></data>
+  <data name="ImageDiscard.Content" xml:space="preserve"><value>取消</value></data>
+  <data name="ImageFit.Content" xml:space="preserve"><value>适应窗口</value></data>
+  <data name="ImageView.Content" xml:space="preserve"><value>浏览 / 标注</value></data>
+  <data name="ImageMask.Content" xml:space="preserve"><value>打码</value></data>
+  <data name="ImageRect.Content" xml:space="preserve"><value>矩形</value></data>
+  <data name="ImageOval.Content" xml:space="preserve"><value>椭圆</value></data>
+  <data name="ImageUndo.Content" xml:space="preserve"><value>撤销</value></data>
+  <data name="ImageTool.AutomationProperties.Name" xml:space="preserve"><value>选择工具后在图片上拖动</value></data>
+  <data name="ImageTool.ToolTipService.ToolTip" xml:space="preserve"><value>选择工具后在图片上拖动</value></data>
+  <data name="ImageZoomOut.AutomationProperties.Name" xml:space="preserve"><value>缩小</value></data>
+  <data name="ImageZoomOut.ToolTipService.ToolTip" xml:space="preserve"><value>缩小</value></data>
+  <data name="ImageZoomIn.AutomationProperties.Name" xml:space="preserve"><value>放大</value></data>
+  <data name="ImageZoomIn.ToolTipService.ToolTip" xml:space="preserve"><value>放大</value></data>
 </root>

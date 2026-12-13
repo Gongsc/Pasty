@@ -39,7 +39,7 @@ public class MainViewModel
         return Task.CompletedTask;
     }
 
-    public async Task AddOrUpdateAsync(ClipItem item)
+    public async Task<ClipItem> AddOrUpdateAsync(ClipItem item)
     {
         var existing = All.FirstOrDefault(i => IsSameContent(i, item));
 
@@ -76,6 +76,7 @@ public class MainViewModel
         RebuildGroups();
         StorageService.Save();
         await Task.CompletedTask;
+        return existing ?? item;
     }
 
     /// <summary>

@@ -225,6 +225,9 @@
                                 <TextBlock x:Uid="MainSaveImageText" Text="另存为" FontSize="12" />
                             </StackPanel>
                         </Button>
+                        <Button x:Name="SaveCopyButton" x:Uid="ImageSaveCopy" FontSize="12" Content="保存副本" Visibility="Collapsed"
+                                Style="{StaticResource AccentButtonStyle}" Click="SaveCopy_Click" />
+                        <Button x:Name="DiscardMarksButton" x:Uid="ImageDiscard" FontSize="12" Content="取消" Visibility="Collapsed" Click="DiscardMarks_Click" />
                         <Button x:Name="CopyButton" x:Uid="MainCopyButton" Click="CopyPreview_Click" AutomationProperties.Name="复制">
                             <StackPanel Orientation="Horizontal" Spacing="6">
                                 <FontIcon FontFamily="{ThemeResource SymbolThemeFontFamily}" Glyph="&#xE8C8;" FontSize="13" />
@@ -274,11 +277,44 @@
                             <TextBlock x:Name="PreviewTextBlock" TextWrapping="Wrap" FontSize="13" LineHeight="22"
                                        IsTextSelectionEnabled="True" Margin="0,0,10,2" />
                         </ScrollViewer>
-                        <ScrollViewer x:Name="ImagePreviewHost" Visibility="Collapsed"
-                                      VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
-                            <Image x:Name="PreviewImage" x:Uid="MainImagePreview" Stretch="Uniform" MaxHeight="640" Margin="0,0,10,2"
-                                   AutomationProperties.Name="图片预览" />
-                        </ScrollViewer>
+                        <Grid x:Name="ImagePreviewHost" Visibility="Collapsed" RowSpacing="8" Margin="0,0,10,0">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <ScrollViewer x:Name="ImageTools" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <Button x:Name="ZoomOut" x:Uid="ImageZoomOut" Click="Zoom_Click" Padding="9,6">
+                                        <FontIcon Glyph="&#xE71F;" FontSize="14" />
+                                    </Button>
+                                    <TextBlock x:Name="ZoomLabel" MinWidth="46" TextAlignment="Center" VerticalAlignment="Center" />
+                                    <Button x:Name="ZoomIn" x:Uid="ImageZoomIn" Click="Zoom_Click" Padding="9,6">
+                                        <FontIcon Glyph="&#xE8A3;" FontSize="14" />
+                                    </Button>
+                                    <Button x:Name="FitImage" x:Uid="ImageFit" Content="适应窗口" Click="Zoom_Click" />
+                                    <Border Width="1" Margin="6,4" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
+                                    <ComboBox x:Name="MarkTool" x:Uid="ImageTool" SelectedIndex="0" MinWidth="112"
+                                              SelectionChanged="MarkTool_SelectionChanged">
+                                        <ComboBoxItem x:Uid="ImageView" Content="浏览 / 标注" />
+                                        <ComboBoxItem x:Uid="ImageMask" Content="打码" />
+                                        <ComboBoxItem x:Uid="ImageRect" Content="矩形" />
+                                        <ComboBoxItem x:Uid="ImageOval" Content="椭圆" />
+                                    </ComboBox>
+                                    <Button x:Name="UndoMark" x:Uid="ImageUndo" Content="撤销" Click="UndoMark_Click" />
+                                </StackPanel>
+                            </ScrollViewer>
+                            <ScrollViewer Grid.Row="1" x:Name="ImageViewport" SizeChanged="ImageViewport_SizeChanged"
+                                          ZoomMode="Enabled" MinZoomFactor="0.25" MaxZoomFactor="8" ViewChanged="ImageViewport_ViewChanged"
+                                          VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                                          HorizontalContentAlignment="Center" VerticalContentAlignment="Center">
+                                <Grid x:Name="ImageSurface" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <Image x:Name="PreviewImage" x:Uid="MainImagePreview" Stretch="Fill" AutomationProperties.Name="图片预览" />
+                                    <Canvas x:Name="MarkLayer" Background="Transparent" IsHitTestVisible="False" ManipulationMode="None"
+                                            PointerPressed="Mark_Pressed" PointerMoved="Mark_Moved" PointerReleased="Mark_Released"
+                                            PointerCaptureLost="Mark_Canceled" PointerCanceled="Mark_Canceled" />
+                                </Grid>
+                            </ScrollViewer>
+                        </Grid>
                         <ScrollViewer x:Name="EditHost" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" MinHeight="200">
                             <TextBox x:Name="PreviewEditBox" x:Uid="MainPreviewEditBox" AcceptsReturn="True" TextWrapping="Wrap" FontSize="13"
                                      IsSpellCheckEnabled="False" BorderThickness="0" Background="Transparent"

@@ -98,4 +98,18 @@
   <data name="TrayExitText.Text" xml:space="preserve"><value>Exit</value></data>
   <data name="MainSaveImageButton.AutomationProperties.Name" xml:space="preserve"><value>Save as</value></data>
   <data name="MainSaveImageText.Text" xml:space="preserve"><value>Save as</value></data>
+  <data name="ImageSaveCopy.Content" xml:space="preserve"><value>Save copy</value></data>
+  <data name="ImageDiscard.Content" xml:space="preserve"><value>Cancel</value></data>
+  <data name="ImageFit.Content" xml:space="preserve"><value>Fit</value></data>
+  <data name="ImageView.Content" xml:space="preserve"><value>View / Edit</value></data>
+  <data name="ImageMask.Content" xml:space="preserve"><value>Redact</value></data>
+  <data name="ImageRect.Content" xml:space="preserve"><value>Rectangle</value></data>
+  <data name="ImageOval.Content" xml:space="preserve"><value>Ellipse</value></data>
+  <data name="ImageUndo.Content" xml:space="preserve"><value>Undo</value></data>
+  <data name="ImageTool.AutomationProperties.Name" xml:space="preserve"><value>Choose a tool and drag on the image</value></data>
+  <data name="ImageTool.ToolTipService.ToolTip" xml:space="preserve"><value>Choose a tool and drag on the image</value></data>
+  <data name="ImageZoomOut.AutomationProperties.Name" xml:space="preserve"><value>Zoom out</value></data>
+  <data name="ImageZoomOut.ToolTipService.ToolTip" xml:space="preserve"><value>Zoom out</value></data>
+  <data name="ImageZoomIn.AutomationProperties.Name" xml:space="preserve"><value>Zoom in</value></data>
+  <data name="ImageZoomIn.ToolTipService.ToolTip" xml:space="preserve"><value>Zoom in</value></data>
 </root>

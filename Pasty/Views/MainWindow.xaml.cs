@@ -5,7 +5,6 @@ using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Media;
-using Microsoft.UI.Xaml.Media.Imaging;
 using Microsoft.UI.Windowing;
 using Windows.Graphics;
 using Pasty.Models;
@@ -318,6 +317,8 @@ public sealed partial class MainWindow : Window
         var pendingText = editing != null ? PreviewEditBox.Text : null;
         var pendingCaret = editing != null ? PreviewEditBox.SelectionStart : 0;
 
+        // 清空集合也会触发取消选中，避免在刷新同一张图片时丢失标注。
+        _suppressSelection = true;
         _rows.Clear();
         if (App.ViewModel.Pinned.Count > 0)
         {
@@ -341,7 +342,6 @@ public sealed partial class MainWindow : Window
         }
         UpdateListEmptyHint();
 
-        _suppressSelection = true;
         var index = selected != null ? _rows.IndexOf(selected) : -1;
         if (index < 0)
         {
@@ -442,7 +442,7 @@ public sealed partial class MainWindow : Window
     {
         ExitEditMode();
         TextPreviewHost.Visibility = Visibility.Collapsed;
-        ImagePreviewHost.Visibility = Visibility.Collapsed;
+        SetImageSource(item.Type == ClipType.Image && item.CanWriteToClipboard ? item.ImagePath : null);
         EmptyHint.Visibility = Visibility.Collapsed;
         EmptyHint.Text = EmptyHintDefault;
 
@@ -467,9 +467,7 @@ public sealed partial class MainWindow : Window
                 EditPreviewButton.Visibility = Visibility.Visible;
                 break;
 
-            case ClipType.Image when item.ImagePath != null && File.Exists(item.ImagePath):
-                ImagePreviewHost.Visibility = Visibility.Visible;
-                PreviewImage.Source = new BitmapImage(new Uri(item.ImagePath!));
+            case ClipType.Image when _imagePath != null:
                 EditPreviewButton.Visibility = Visibility.Collapsed;
                 break;
 
@@ -482,7 +480,6 @@ public sealed partial class MainWindow : Window
 
             default:
                 // 图片文件被清掉了：只剩一个空图片框会让人以为在加载，直接说一句人话
-                PreviewImage.Source = null;
                 EditPreviewButton.Visibility = Visibility.Collapsed;
                 EmptyHint.Text = item.ReadinessHint;
                 EmptyHint.Visibility = Visibility.Visible;
@@ -497,7 +494,7 @@ public sealed partial class MainWindow : Window
     {
         ExitEditMode();
         TextPreviewHost.Visibility = Visibility.Collapsed;
-        ImagePreviewHost.Visibility = Visibility.Collapsed;
+        SetImageSource(null);
         EmptyHint.Text = EmptyHintDefault;
         EmptyHint.Visibility = Visibility.Visible;
         PreviewSource.Text = string.Empty;
@@ -515,8 +512,8 @@ public sealed partial class MainWindow : Window
         if (_savingImage || ItemsList.SelectedItem is not ClipItem { Type: ClipType.Image } item ||
             !item.CanWriteToClipboard || item.ImagePath is not string sourcePath) return;
 
-        _savingImage = true;
-        SaveImageButton.IsEnabled = false;
+        var marks = _marks.ToArray();
+        SetImageBusy(true);
         try
         {
             var picker = new Windows.Storage.Pickers.FileSavePicker
@@ -533,6 +530,13 @@ public sealed partial class MainWindow : Window
             if (string.Equals(Path.GetFullPath(sourcePath), Path.GetFullPath(destination.Path),
                 StringComparison.OrdinalIgnoreCase)) return;
 
+            if (marks.Length > 0)
+            {
+                var png = await ImageEditor.RenderAsync(sourcePath, marks);
+                await Windows.Storage.FileIO.WriteBytesAsync(destination, png);
+                return;
+            }
+
             // 直接复制已有 PNG，避免重新编码损失透明度；磁盘读写不能阻塞键盘钩子的消息泵。
             await using var source = new FileStream(sourcePath, FileMode.Open, FileAccess.Read,
                 FileShare.Read, 81920, useAsync: true);
@@ -543,21 +547,11 @@ public sealed partial class MainWindow : Window
         }
         catch (Exception)
         {
-            var dialog = new ContentDialog
-            {
-                XamlRoot = RootGrid.XamlRoot,
-                RequestedTheme = RootGrid.ActualTheme,
-                Title = Localization.Get("SaveImageFailedTitle"),
-                Content = Localization.Get("SaveImageFailed"),
-                CloseButtonText = Localization.Get("Close"),
-            };
-            await dialog.ShowAsync();
+            await ShowImageErrorAsync();
         }
         finally
         {
-            _savingImage = false;
-            SaveImageButton.IsEnabled = ItemsList.SelectedItem is ClipItem { Type: ClipType.Image } selected &&
-                selected.CanWriteToClipboard;
+            SetImageBusy(false);
         }
     }
 
@@ -576,6 +570,9 @@ public sealed partial class MainWindow : Window
 
     private async Task PasteItemAsync(ClipItem item)
     {
+        // 列表双击和回车也会走这里，标注未保存时不能绕过预览区粘贴原图。
+        if (_marks.Count > 0 && item.ImagePath == _imagePath) return;
+
         // 目标窗口的解析见 ForegroundService.ResolvePasteTarget：
         // 唤起窗口的热键有“触发那一刻”可记，而鼠标双击与“粘贴”按钮没有，
         // 以前只能退回 GetForegroundWindow()——那是 Pasty 自己，校验不通过就只写剪贴板不发按键，
@@ -612,7 +609,7 @@ public sealed partial class MainWindow : Window
     {
         _editingItem = item;
         TextPreviewHost.Visibility = Visibility.Collapsed;
-        ImagePreviewHost.Visibility = Visibility.Collapsed;
+        SetImageSource(null);
         EmptyHint.Visibility = Visibility.Collapsed;
         EditHost.Visibility = Visibility.Visible;
         PreviewEditBox.Text = text ?? item.Text;
