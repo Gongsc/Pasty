@@ -36,7 +36,8 @@ public sealed partial class TrayMenuWindow : Window
         };
     }
 
-    public void ApplyTheme(ElementTheme theme) => RootGrid.RequestedTheme = theme;
+    private readonly WindowStyle _style = new();
+    public void ApplyTheme(ElementTheme theme) => _style.Apply(RootGrid, theme);
 
     public void ShowAtCursor()
     {

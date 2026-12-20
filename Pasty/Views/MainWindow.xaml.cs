@@ -79,10 +79,7 @@ public sealed partial class MainWindow : Window
         // 所以主题真的翻了就得重建一次行集合让它们重新求值，否则图标会停在旧主题的颜色上。
         RootGrid.ActualThemeChanged += (s, e) =>
         {
-            UpdateThemeIcon();
-            WindowThemeService.ApplyCaptionButtonColors(AppWindow, RootGrid.ActualTheme);
-            s_highContrast = null; // 主题一变，高对比度开关也要重探
-            UpdateGroups();
+            if (!_applyingStyle) RefreshTheme();
         };
         WindowThemeService.ApplyCaptionButtonColors(AppWindow, RootGrid.ActualTheme);
         UpdateCaptionInset();
@@ -93,8 +90,6 @@ public sealed partial class MainWindow : Window
             if (e.DidSizeChange || e.DidPositionChange) UpdateCaptionInset();
         };
     }
-
-    public void ApplyTheme(ElementTheme theme) => RootGrid.RequestedTheme = theme;
 
     private void UpdateThemeIcon()
     {
@@ -295,7 +290,7 @@ public sealed partial class MainWindow : Window
     private static bool? s_highContrast;
 
     /// <summary>画笔按颜色复用：一次重建要为几百行取色，不能每行 new 一个。</summary>
-    private static SolidColorBrush? CachedBrush(Windows.UI.Color color)
+    private static SolidColorBrush CachedBrush(Windows.UI.Color color)
     {
         if (!s_brushCache.TryGetValue(color, out var brush))
         {
@@ -456,6 +451,9 @@ public sealed partial class MainWindow : Window
         EmptyHint.Visibility = Visibility.Collapsed;
         EmptyHint.Text = EmptyHintDefault;
 
+        PinPreview.Tag = DeletePreview.Tag = item;
+        PinPreview.Visibility = DeletePreview.Visibility = WarmVisibility();
+        PreviewPinIcon.Glyph = item.PinGlyph;
         PreviewSource.Text = item.SourceText;
         PreviewType.Text = item.KindLabel;
         PreviewSize.Text = item.SizeDetailText;
@@ -465,7 +463,8 @@ public sealed partial class MainWindow : Window
         PasteButton.IsEnabled = item.CanWriteToClipboard;
         SaveImageButton.Visibility = item.Type == ClipType.Image ? Visibility.Visible : Visibility.Collapsed;
         SaveImageButton.IsEnabled = item.CanWriteToClipboard && !_savingImage;
-        ToolTipService.SetToolTip(SaveImageButton, item.CanWriteToClipboard ? null : item.ReadinessHint);
+        ToolTipService.SetToolTip(SaveImageButton, !item.CanWriteToClipboard ? item.ReadinessHint
+            : App.Settings.UseWarmStyle ? SaveImageLabel.Text : null);
         ToolTipService.SetToolTip(PasteButton, item.CanWriteToClipboard ? null : item.ReadinessHint);
         ToolTipService.SetToolTip(CopyButton, item.CanWriteToClipboard ? null : item.ReadinessHint);
 
@@ -478,6 +477,7 @@ public sealed partial class MainWindow : Window
                 break;
 
             case ClipType.Image when _imagePath != null:
+                if (App.Settings.UseWarmStyle) PreviewTitle.Text = Localization.Get("ImagePreviewTitle");
                 EditPreviewButton.Visibility = Visibility.Collapsed;
                 break;
 
@@ -507,6 +507,8 @@ public sealed partial class MainWindow : Window
         SetImageSource(null);
         EmptyHint.Text = EmptyHintDefault;
         EmptyHint.Visibility = Visibility.Visible;
+        PinPreview.Tag = DeletePreview.Tag = null;
+        PinPreview.Visibility = DeletePreview.Visibility = Visibility.Collapsed;
         PreviewSource.Text = string.Empty;
         PreviewType.Text = string.Empty;
         PreviewSize.Text = string.Empty;

@@ -7,7 +7,7 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d">
 
-    <Grid x:Name="RootGrid" Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+    <Grid x:Name="RootGrid" Style="{StaticResource ClassicPageStyle}">
         <Grid.RowDefinitions>
             <RowDefinition Height="44" />
             <RowDefinition Height="*" />
@@ -20,13 +20,50 @@
             </Grid.ColumnDefinitions>
             <Grid x:Name="AppTitleBar" Background="Transparent">
                 <StackPanel Orientation="Horizontal" Margin="14,0,0,0" Spacing="10" VerticalAlignment="Center">
-                    <TextBlock x:Uid="SettingsWindowTitle" Text="Pasty — 设置" FontSize="12" VerticalAlignment="Center" />
+                    <Border x:Name="BrandLine" Width="4" Height="20" CornerRadius="2" Background="{ThemeResource AccentFillColorDefaultBrush}" Visibility="Collapsed" />
+                    <TextBlock x:Name="WindowHeading" x:Uid="SettingsWindowTitle" Text="Pasty — 设置" FontSize="12" VerticalAlignment="Center" />
                 </StackPanel>
             </Grid>
         </Grid>
 
         <ScrollViewer Grid.Row="1" Padding="20,8,20,20">
-            <StackPanel MaxWidth="560" HorizontalAlignment="Left" Spacing="12">
+            <StackPanel x:Name="Sections" MaxWidth="560" HorizontalAlignment="Left" Spacing="12">
+
+                <TextBlock x:Uid="AppearanceSection" Text="外观" FontSize="16" FontWeight="SemiBold" Margin="0,8,0,0" />
+                <Border CornerRadius="8" BorderThickness="1" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" Padding="16,10">
+                    <StackPanel>
+                        <Grid Padding="0,6" ColumnSpacing="16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="170" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock x:Uid="StyleTitle" Text="界面风格" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            <ComboBox x:Name="StyleCombo" x:Uid="StyleCombo" AutomationProperties.Name="界面风格"
+                                      SelectionChanged="Style_Changed" Grid.Column="1" HorizontalAlignment="Stretch">
+                                <ComboBoxItem x:Uid="WarmStyle" Content="暖调极简" Tag="Warm" />
+                                <ComboBoxItem x:Uid="ClassicStyle" Content="WinUI" Tag="WinUI" />
+                            </ComboBox>
+                        </Grid>
+                        <Grid Padding="0,6" ColumnSpacing="16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="170" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="32" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <TextBlock x:Uid="SettingsThemeTitle" Text="颜色模式" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            <TextBlock x:Uid="SettingsThemeDescription" Text="浅色 / 深色 / 跟随系统；标题栏按钮可随时一键切换" Grid.Row="1" FontSize="11.5" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,2,0,0" TextWrapping="Wrap" />
+                            <ComboBox x:Name="ThemeCombo" x:Uid="SettingsThemeCombo" AutomationProperties.Name="颜色模式" SelectionChanged="Theme_Changed" Grid.Column="1" VerticalAlignment="Top" HorizontalAlignment="Stretch">
+                                <ComboBoxItem x:Uid="ThemeSystem" Content="跟随系统" Tag="0" />
+                                <ComboBoxItem x:Uid="ThemeLight" Content="浅色" Tag="1" />
+                                <ComboBoxItem x:Uid="ThemeDark" Content="深色" Tag="2" />
+                            </ComboBox>
+                        </Grid>
+                    </StackPanel>
+                </Border>
 
                 <TextBlock x:Uid="SettingsHistorySection" Text="历史记录" FontSize="16" FontWeight="SemiBold" Margin="0,8,0,0" />
                 <Border CornerRadius="8" BorderThickness="1" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
@@ -175,23 +212,6 @@
                             <TextBlock x:Uid="SettingsHideMainWindowTitle" Text="主窗口失焦自动关闭" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
                             <TextBlock x:Uid="SettingsHideMainWindowDescription" Text="切换到其他窗口时自动隐藏到托盘" Grid.Row="1" FontSize="11.5" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,2,0,0" TextWrapping="Wrap" />
                             <ToggleSwitch x:Name="HideMainWindowOnDeactivateToggle" x:Uid="SettingsHideMainWindowToggle" AutomationProperties.Name="主窗口失焦自动关闭" Toggled="HideMainWindowOnDeactivate_Toggled" Grid.Column="1" VerticalAlignment="Top" HorizontalAlignment="Right" OnContent="" OffContent="" />
-                        </Grid>
-                        <Grid Padding="0,6" ColumnSpacing="16">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="170" />
-                            </Grid.ColumnDefinitions>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="32" />
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
-                            <TextBlock x:Uid="SettingsThemeTitle" Text="主题" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" />
-                            <TextBlock x:Uid="SettingsThemeDescription" Text="浅色 / 深色 / 跟随系统；标题栏按钮可随时一键切换" Grid.Row="1" FontSize="11.5" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="0,2,0,0" TextWrapping="Wrap" />
-                            <ComboBox x:Name="ThemeCombo" x:Uid="SettingsThemeCombo" AutomationProperties.Name="主题" SelectionChanged="Theme_Changed" Grid.Column="1" VerticalAlignment="Top" HorizontalAlignment="Stretch">
-                                <ComboBoxItem x:Uid="ThemeSystem" Content="跟随系统" Tag="0" />
-                                <ComboBoxItem x:Uid="ThemeLight" Content="浅色" Tag="1" />
-                                <ComboBoxItem x:Uid="ThemeDark" Content="深色" Tag="2" />
-                            </ComboBox>
                         </Grid>
                     </StackPanel>
                 </Border>

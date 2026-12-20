@@ -23,6 +23,7 @@ public class AppSettings
     public bool HideMainWindowOnDeactivate { get; set; } = true;
     public int? MainWindowX { get; set; }
     public int? MainWindowY { get; set; }
+    public bool UseWarmStyle { get; set; } = true;     // 界面风格与系统、浅色、深色三种模式独立
     public int Theme { get; set; } = 0;                  // 0 跟随系统 1 浅色 2 深色
     public string Language { get; set; } = string.Empty; // 空值首次启动时：中文系统用中文，其余系统用英文
 

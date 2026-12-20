@@ -8,7 +8,7 @@
          PointerOver/Pressed 状态，因此高亮强度也与主界面一致。根背景不能透明：
          独立 WinUI 窗口的透明区域会露出黑色交换链，切换主题后尤其明显。 -->
     <Grid x:Name="RootGrid"
-          Background="{ThemeResource ApplicationPageBackgroundThemeBrush}"
+          Style="{StaticResource ClassicPageStyle}"
           KeyDown="RootGrid_KeyDown">
         <Border CornerRadius="10"
                 BorderThickness="1"

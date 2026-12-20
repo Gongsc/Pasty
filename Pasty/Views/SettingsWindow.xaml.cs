@@ -37,6 +37,7 @@ public sealed partial class SettingsWindow : Window
         OverrideToggle.IsOn = App.Settings.OverrideCtrlV;
         StartupToggle.IsOn = StartupService.IsEnabled();
         HideMainWindowOnDeactivateToggle.IsOn = App.Settings.HideMainWindowOnDeactivate;
+        SelectByTag(StyleCombo, App.Settings.UseWarmStyle ? "Warm" : "WinUI");
         SelectByTag(ThemeCombo, App.Settings.Theme);
         SelectByTag(LanguageCombo, Localization.CurrentLanguage);
         _loading = false;
@@ -86,7 +87,35 @@ public sealed partial class SettingsWindow : Window
         return new SizeInt32((int)Math.Round(width * scale), (int)Math.Round(height * scale));
     }
 
-    public void ApplyTheme(ElementTheme theme) => RootGrid.RequestedTheme = theme;
+    private readonly WindowStyle _style = new();
+
+    public void ApplyTheme(ElementTheme theme)
+    {
+        // 标题栏也能更改颜色模式，已打开的设置页要同步选项。
+        _loading = true;
+        SelectByTag(ThemeCombo, App.Settings.Theme);
+        _loading = false;
+        if (!_style.Apply(RootGrid, theme)) return;
+
+        var warm = App.Settings.UseWarmStyle;
+        WindowHeading.FontSize = warm ? 18 : 12;
+        WindowHeading.FontWeight = warm ? Microsoft.UI.Text.FontWeights.Bold : Microsoft.UI.Text.FontWeights.Normal;
+        BrandLine.Visibility = warm ? Visibility.Visible : Visibility.Collapsed;
+        Sections.HorizontalAlignment = warm ? HorizontalAlignment.Center : HorizontalAlignment.Left;
+        foreach (var section in Sections.Children.OfType<Border>())
+        {
+            section.CornerRadius = new CornerRadius(warm ? 12 : 8);
+            section.Padding = warm ? new Thickness(18, 14, 18, 14) : new Thickness(16, 10, 16, 10);
+        }
+    }
+
+    private void Style_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (_loading || StyleCombo.SelectedItem is not ComboBoxItem item) return;
+        App.Settings.UseWarmStyle = (string)item.Tag == "Warm";
+        Save();
+        App.ApplyTheme();
+    }
 
     private static void SelectByTag(ComboBox combo, object value)
     {

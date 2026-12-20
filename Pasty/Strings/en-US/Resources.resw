@@ -73,9 +73,14 @@
   <data name="SettingsHideMainWindowTitle.Text" xml:space="preserve"><value>Close main window when inactive</value></data>
   <data name="SettingsHideMainWindowDescription.Text" xml:space="preserve"><value>Automatically hide to the tray when switching to another window</value></data>
   <data name="SettingsHideMainWindowToggle.AutomationProperties.Name" xml:space="preserve"><value>Close main window when inactive</value></data>
-  <data name="SettingsThemeTitle.Text" xml:space="preserve"><value>Theme</value></data>
+  <data name="AppearanceSection.Text" xml:space="preserve"><value>Appearance</value></data>
+  <data name="StyleTitle.Text" xml:space="preserve"><value>Interface style</value></data>
+  <data name="StyleCombo.AutomationProperties.Name" xml:space="preserve"><value>Interface style</value></data>
+  <data name="WarmStyle.Content" xml:space="preserve"><value>Warm Minimal</value></data>
+  <data name="ClassicStyle.Content" xml:space="preserve"><value>WinUI</value></data>
+  <data name="SettingsThemeTitle.Text" xml:space="preserve"><value>Color mode</value></data>
   <data name="SettingsThemeDescription.Text" xml:space="preserve"><value>Light / dark / system; the title bar button switches it at any time</value></data>
-  <data name="SettingsThemeCombo.AutomationProperties.Name" xml:space="preserve"><value>Theme</value></data>
+  <data name="SettingsThemeCombo.AutomationProperties.Name" xml:space="preserve"><value>Color mode</value></data>
   <data name="ThemeSystem.Content" xml:space="preserve"><value>Use system setting</value></data>
   <data name="ThemeLight.Content" xml:space="preserve"><value>Light</value></data>
   <data name="ThemeDark.Content" xml:space="preserve"><value>Dark</value></data>

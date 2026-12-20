@@ -29,7 +29,8 @@ public sealed partial class AboutWindow : Window
         VersionText.Text = Localization.Format("Version", App.Version);
     }
 
-    public void ApplyTheme(ElementTheme theme) => RootGrid.RequestedTheme = theme;
+    private readonly WindowStyle _style = new();
+    public void ApplyTheme(ElementTheme theme) => _style.Apply(RootGrid, theme);
 
     private SizeInt32 Scaled(int width, int height)
     {

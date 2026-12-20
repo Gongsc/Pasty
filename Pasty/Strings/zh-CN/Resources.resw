@@ -73,9 +73,14 @@
   <data name="SettingsHideMainWindowTitle.Text" xml:space="preserve"><value>主窗口失焦自动关闭</value></data>
   <data name="SettingsHideMainWindowDescription.Text" xml:space="preserve"><value>切换到其他窗口时自动隐藏到托盘</value></data>
   <data name="SettingsHideMainWindowToggle.AutomationProperties.Name" xml:space="preserve"><value>主窗口失焦自动关闭</value></data>
-  <data name="SettingsThemeTitle.Text" xml:space="preserve"><value>主题</value></data>
+  <data name="AppearanceSection.Text" xml:space="preserve"><value>外观</value></data>
+  <data name="StyleTitle.Text" xml:space="preserve"><value>界面风格</value></data>
+  <data name="StyleCombo.AutomationProperties.Name" xml:space="preserve"><value>界面风格</value></data>
+  <data name="WarmStyle.Content" xml:space="preserve"><value>暖调极简</value></data>
+  <data name="ClassicStyle.Content" xml:space="preserve"><value>WinUI</value></data>
+  <data name="SettingsThemeTitle.Text" xml:space="preserve"><value>颜色模式</value></data>
   <data name="SettingsThemeDescription.Text" xml:space="preserve"><value>浅色 / 深色 / 跟随系统；标题栏按钮可随时一键切换</value></data>
-  <data name="SettingsThemeCombo.AutomationProperties.Name" xml:space="preserve"><value>主题</value></data>
+  <data name="SettingsThemeCombo.AutomationProperties.Name" xml:space="preserve"><value>颜色模式</value></data>
   <data name="ThemeSystem.Content" xml:space="preserve"><value>跟随系统</value></data>
   <data name="ThemeLight.Content" xml:space="preserve"><value>浅色</value></data>
   <data name="ThemeDark.Content" xml:space="preserve"><value>深色</value></data>

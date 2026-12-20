@@ -9,14 +9,14 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d">
 
-    <Grid x:Name="RootGrid" Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+    <Grid x:Name="RootGrid" Style="{StaticResource ClassicPageStyle}">
         <Grid.RowDefinitions>
             <RowDefinition Height="48" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
         <!-- 标题栏 -->
-        <Grid>
+        <Grid x:Name="TitleStrip" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
@@ -25,18 +25,18 @@
                 <StackPanel Orientation="Horizontal" Margin="14,0,0,0" Spacing="10" VerticalAlignment="Center">
                     <!-- 与托盘/16px 应用图标同一套几何（L3，64 单位网格，见 tools/IconGen/Art.cs）。
                          Viewbox 取 22 而不是 18：图形只占网格的 48×52，这样实际显示出来才接近 18px。
-                         这三个色值是品牌标记本身、不随主题变，所以刻意不走 ThemeResource。 -->
-                    <Viewbox Width="22" Height="22">
+                         暖调风格只更换板身和夹子的颜色，仍使用相同的剪影。 -->
+                    <Viewbox x:Name="Logo" Width="22" Height="22">
                         <Canvas Width="64" Height="64">
-                            <Rectangle Canvas.Left="8" Canvas.Top="8" Width="48" Height="48"
+                            <Rectangle x:Name="Board" Canvas.Left="8" Canvas.Top="8" Width="48" Height="48"
                                        RadiusX="5" RadiusY="5" Fill="#0067C0" />
-                            <Rectangle Canvas.Left="24" Canvas.Top="4" Width="16" Height="8"
+                            <Rectangle x:Name="LogoClip" Canvas.Left="24" Canvas.Top="4" Width="16" Height="8"
                                        RadiusX="2.6" RadiusY="2.6" Fill="#8A97A5" />
                             <Path Data="M 22,26 L 32,40 L 42,26" Stroke="White" StrokeThickness="8"
                                   StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
                         </Canvas>
                     </Viewbox>
-                    <TextBlock Text="Pasty" FontSize="12" VerticalAlignment="Center" />
+                    <TextBlock x:Name="Wordmark" Text="Pasty" FontSize="12" VerticalAlignment="Center" />
                 </StackPanel>
             </Grid>
             <!-- 右边距由 UpdateCaptionInset() 按 AppWindow.TitleBar.RightInset 实算，
@@ -53,22 +53,22 @@
                 <Button x:Name="SettingsButton" x:Uid="MainSettingsButton" Click="SettingsButton_Click" Background="Transparent" BorderThickness="0" Padding="8">
                     <StackPanel Orientation="Horizontal" Spacing="6">
                         <FontIcon FontFamily="{ThemeResource SymbolThemeFontFamily}" Glyph="&#xE713;" FontSize="14" />
-                        <TextBlock x:Uid="MainSettingsText" Text="设置" FontSize="12" VerticalAlignment="Center" />
+                        <TextBlock x:Name="SettingsLabel" x:Uid="MainSettingsText" Text="设置" FontSize="12" VerticalAlignment="Center" />
                     </StackPanel>
                 </Button>
             </StackPanel>
         </Grid>
 
         <!-- 主体：左侧历史列表 + 右侧完整预览。 -->
-        <Grid Grid.Row="1" Padding="10,4,10,10">
+        <Grid x:Name="Workspace" Grid.Row="1" Padding="10,4,10,10">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="340" />
+                <ColumnDefinition x:Name="HistoryWidth" Width="340" />
                 <ColumnDefinition x:Name="DividerColumn" Width="Auto" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <!-- 历史列表 -->
-            <Grid>
+            <Grid x:Name="HistoryPane">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
@@ -76,7 +76,9 @@
                 </Grid.RowDefinitions>
                 <TextBox x:Name="SearchBox" x:Uid="MainSearchBox" Margin="0,4,0,8" PlaceholderText="搜索剪贴板历史…"
                          AutomationProperties.Name="搜索剪贴板历史" TextChanged="SearchBox_TextChanged" />
-                <Grid x:Name="TypeFilters" Grid.Row="1" ColumnSpacing="5" Margin="0,0,0,4">
+                <FontIcon x:Name="SearchIcon" Glyph="&#xE721;" FontSize="15" IsHitTestVisible="False"
+                          HorizontalAlignment="Left" Margin="12,4,0,8" Visibility="Collapsed" />
+                <Grid x:Name="TypeFilters" Grid.Row="1" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" ColumnSpacing="5" Margin="0,0,0,4">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition />
                         <ColumnDefinition />
@@ -109,8 +111,13 @@
                              覆盖这个键比自己整段替换 ControlTemplate 安全得多 -->
                         <CornerRadius x:Key="ListViewItemCornerRadius">6</CornerRadius>
                         <DataTemplate x:Key="HeaderTemplate" x:DataType="models:HeaderRow">
-                            <TextBlock Text="{x:Bind Title}" FontSize="12" FontWeight="SemiBold"
-                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" Margin="4,10,0,4" />
+                            <StackPanel Orientation="Horizontal" Spacing="7" Margin="4,10,0,4">
+                                <FontIcon FontSize="14" Glyph="{x:Bind local:MainWindow.HeaderGlyph(Title)}"
+                                          Visibility="{x:Bind local:MainWindow.WarmVisibility()}" />
+                                <TextBlock Text="{x:Bind local:MainWindow.HeaderTitle(Title)}" FontWeight="SemiBold"
+                                           FontSize="{x:Bind local:MainWindow.HeaderSize()}"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
                         </DataTemplate>
                         <DataTemplate x:Key="ClipItemTemplate" x:DataType="models:ClipItem">
                             <!-- 这里的绑定都是默认的 OneTime。ClipItem 没有实现 INotifyPropertyChanged，
@@ -154,6 +161,9 @@
                                         <FontIcon FontFamily="{ThemeResource SymbolThemeFontFamily}" Glyph="&#xE7BA;"
                                                   FontSize="13" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                     </Border>
+                                    <Border CornerRadius="4" IsHitTestVisible="False">
+                                        <Image Stretch="UniformToFill" Source="{x:Bind local:MainWindow.Thumbnail(ImagePath, Readiness)}" />
+                                    </Border>
                                 </Grid>
                                 <StackPanel Grid.Column="2" Margin="10,0,6,0" VerticalAlignment="Top">
                                     <!-- 标题写两份而不是绑 Foreground：WinUI 里把 Foreground 设成 null 不是
@@ -162,10 +172,10 @@
                                          那一份（走主题默认色），已失效的行用置灰那一份，
                                          只由 Visibility 决定露哪一个——和下面的图标同一做法。 -->
                                     <Grid>
-                                        <TextBlock Text="{x:Bind PreviewText}" FontSize="12.5" TextWrapping="Wrap"
+                                        <TextBlock Text="{x:Bind PreviewText}" FontSize="{x:Bind local:MainWindow.RowSize()}" TextWrapping="Wrap"
                                                    Visibility="{x:Bind local:MainWindow.LiveTextVisibility(Readiness)}"
                                                    MaxLines="2" TextTrimming="CharacterEllipsis" />
-                                        <TextBlock Text="{x:Bind PreviewText}" FontSize="12.5" TextWrapping="Wrap"
+                                        <TextBlock Text="{x:Bind PreviewText}" FontSize="{x:Bind local:MainWindow.RowSize()}" TextWrapping="Wrap"
                                                    Foreground="{ThemeResource TextFillColorTertiaryBrush}"
                                                    Visibility="{x:Bind local:MainWindow.DeadTextVisibility(Readiness)}"
                                                    MaxLines="2" TextTrimming="CharacterEllipsis" />
@@ -220,10 +230,11 @@
                            Margin="16,48,16,0" HorizontalAlignment="Center" VerticalAlignment="Top" />
             </Grid>
 
-            <Border Grid.Column="1" Width="1" Margin="10,6"
+            <Border x:Name="Divider" Grid.Column="1" Width="1" Margin="10,6"
                     Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
             <!-- 全文预览 -->
-            <Grid Grid.Column="2" Margin="4,6,0,0">
+            <Border x:Name="Paper" Grid.Column="2" Visibility="Collapsed" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+            <Grid x:Name="PreviewPane" Grid.Column="2" Margin="4,6,0,0">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
@@ -240,12 +251,20 @@
                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" x:Name="PreviewActions">
                         <!-- 这几个按钮的可访问名必须显式写：内容是 StackPanel（图标 + 文字）而不是一个字符串，
                              UIA 不会从子孙 TextBlock 里聚合出 Name，读屏软件只能念出个空按钮 -->
+                        <Button x:Name="PinPreview" x:Uid="MainRowPin" Click="PinItem_Click" Padding="8"
+                                Background="Transparent" BorderThickness="0" Visibility="Collapsed">
+                            <FontIcon x:Name="PreviewPinIcon" FontSize="16" />
+                        </Button>
                         <Button x:Name="SaveImageButton" x:Uid="MainSaveImageButton" Click="SaveImage_Click"
                                 Visibility="Collapsed" AutomationProperties.Name="另存为">
                             <StackPanel Orientation="Horizontal" Spacing="6">
-                                <FontIcon FontFamily="Segoe MDL2 Assets" Glyph="&#xE792;" FontSize="13" />
-                                <TextBlock x:Uid="MainSaveImageText" Text="另存为" FontSize="12" />
+                                <FontIcon x:Name="SaveImageIcon" FontFamily="Segoe MDL2 Assets" Glyph="&#xE792;" FontSize="13" />
+                                <TextBlock x:Name="SaveImageLabel" x:Uid="MainSaveImageText" Text="另存为" FontSize="12" />
                             </StackPanel>
+                        </Button>
+                        <Button x:Name="DeletePreview" x:Uid="MainRowDelete" Click="DeleteItem_Click" Padding="8"
+                                Background="Transparent" BorderThickness="0" Visibility="Collapsed">
+                            <FontIcon Glyph="&#xE74D;" FontSize="16" />
                         </Button>
                         <Button x:Name="SaveCopyButton" x:Uid="ImageSaveCopy" FontSize="12" Content="保存副本" Visibility="Collapsed"
                                 Style="{StaticResource AccentButtonStyle}" Click="SaveCopy_Click" />
@@ -301,11 +320,11 @@
                         </ScrollViewer>
                         <Grid x:Name="ImagePreviewHost" Visibility="Collapsed" RowSpacing="8" Margin="0,0,10,0">
                             <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="*" />
+                                <RowDefinition x:Name="ImageTop" Height="Auto" />
+                                <RowDefinition x:Name="ImageBottom" Height="*" />
                             </Grid.RowDefinitions>
                             <ScrollViewer x:Name="ImageTools" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
-                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                <StackPanel x:Name="ImageToolbar" Orientation="Horizontal" Spacing="6">
                                     <Button x:Name="ZoomOut" x:Uid="ImageZoomOut" Click="Zoom_Click" Padding="9,6">
                                         <FontIcon Glyph="&#xE71F;" FontSize="14" />
                                     </Button>
@@ -349,8 +368,12 @@
                     </Grid>
                 </Border>
 
-                <StackPanel Grid.Row="2" Margin="0,10,0,0">
-                    <Grid ColumnSpacing="16">
+                <Grid x:Name="Footer" Grid.Row="2" Margin="0,10,0,0" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Grid x:Name="Metadata" ColumnSpacing="16" VerticalAlignment="Center">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="2*" />
                             <ColumnDefinition Width="*" />
@@ -374,7 +397,9 @@
                             <TextBlock x:Name="PreviewDate" FontSize="12" TextTrimming="CharacterEllipsis" />
                         </StackPanel>
                     </Grid>
-                </StackPanel>
+                    <StackPanel x:Name="FooterActions" Grid.Column="1" Orientation="Horizontal" Spacing="10"
+                                Visibility="{Binding Visibility, ElementName=PreviewActions}" />
+                </Grid>
             </Grid>
         </Grid>
     </Grid>
