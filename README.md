@@ -6,17 +6,11 @@ Pasty 在本机保存文字、图片和文件的复制记录。按 `Ctrl+Shift+V
 
 ## 下载与使用
 
-从 [GitHub Releases](https://github.com/Gongsc/Pasty/releases/latest) 下载 Windows x64 安装包（文件名以 `Setup.exe` 结尾）。安装包已包含 .NET 8 和 Windows App SDK 运行时。
+从 [最新发布页](https://github.com/Gongsc/Pasty/releases/latest) 下载 Windows x64 安装包（文件名以 `Setup.exe` 结尾）。安装包已包含 .NET 8 和 Windows App SDK 运行时。各版本的更新说明和历史安装包见 [GitHub Releases](https://github.com/Gongsc/Pasty/releases)。
 
 首次启动后，Pasty 会驻留在系统托盘。双击托盘图标或按 `Ctrl+Shift+V` 即可打开主窗口。默认启用「覆盖系统 Ctrl+V」，如需保留 Windows 原有的粘贴行为，可在「设置 → 快捷键」中关闭。
 
-## 界面与外观
-
-点击主窗口右上角的齿轮，进入「设置 → 外观」。界面风格和颜色模式可以独立选择，修改后立即生效并自动保存。
-
-- **暖调极简**（默认）采用暖色背景和橙色高亮。历史列表显示剪贴板图片的缩略图，预览区右上角可置顶或删除记录，右下角可复制或粘贴。查看图片时，缩放和标注工具位于图片下方。
-- **WinUI** 保留原有的界面风格，复制和粘贴按钮位于预览区上方。
-- **颜色模式** 支持跟随系统、浅色和深色。点击标题栏的太阳或月亮图标可直接切换浅色和深色。
+在「设置 → 外观」中可选择「暖调极简」或「WinUI」，并单独设置浅色、深色或跟随系统。点击标题栏的太阳或月亮图标可快速切换亮暗模式。
 
 ## 功能
 
@@ -56,11 +50,6 @@ Pasty 只允许一个实例运行。测试本地构建前，请从托盘菜单�
 - `Views/`：MainWindow（历史列表 + 全文预览）、SettingsWindow（独立设置）、AboutWindow（版本与更新）
 - `doc/`：PLAN.md（初始实施计划）与 icon-preview.html / ui-design.png / ui-mockup.html（设计稿），均为历史参考
 - `.github/workflows/build.yml`：push / PR 自动构建 Windows 安装包，推 `v*` 标签时把 Setup.exe 发布到 GitHub Release
-
-## 版本与发布
-
-版本号只写在 `Pasty/Pasty.csproj` 的 `<Version>` 一处，设置页底部、安装包文件名与 Release 标题都从它派生。
-发版：改 `<Version>` → 提交 → 创建并推送同名的 `v<版本号>` 标签；CI 会先校验标签与版本号一致，再发布。
 
 ## 许可
 
