@@ -76,7 +76,7 @@
   <data name="SettingsStartupDescription.Text" xml:space="preserve"><value>Run in the background after signing in to Windows</value></data>
   <data name="SettingsStartupToggle.AutomationProperties.Name" xml:space="preserve"><value>Start with Windows</value></data>
   <data name="SettingsHideMainWindowTitle.Text" xml:space="preserve"><value>Close main window when inactive</value></data>
-  <data name="SettingsHideMainWindowDescription.Text" xml:space="preserve"><value>Automatically hide to the tray when switching to another window</value></data>
+  <data name="SettingsHideMainWindowDescription.Text" xml:space="preserve"><value>Hide the main window to the tray when switching to another app</value></data>
   <data name="SettingsHideMainWindowToggle.AutomationProperties.Name" xml:space="preserve"><value>Close main window when inactive</value></data>
   <data name="AppearanceSection.Text" xml:space="preserve"><value>Appearance</value></data>
   <data name="StyleTitle.Text" xml:space="preserve"><value>Interface style</value></data>

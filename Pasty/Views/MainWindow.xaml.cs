@@ -63,13 +63,7 @@ public sealed partial class MainWindow : Window
         // ListViewItem 会先处理 Enter 和方向键，普通 KeyDown 有时收不到；预览事件在它之前拦截。
         ItemsList.PreviewKeyDown += ItemsList_KeyDown;
 
-        Activated += (s, e) =>
-        {
-            // “关闭”仍然是隐藏到托盘，后台剪贴板监听不能随主窗口失焦退出。
-            if (e.WindowActivationState == WindowActivationState.Deactivated &&
-                App.Settings.HideMainWindowOnDeactivate && !_savingImage)
-                HideMainWindow();
-        };
+        Activated += OnWindowActivated;
         AppWindow.Closing += (s, e) =>
         {
             e.Cancel = true;
@@ -156,6 +150,20 @@ public sealed partial class MainWindow : Window
         position.X = Math.Clamp(position.X, work.X, work.X + Math.Max(0, work.Width - size.Width));
         position.Y = Math.Clamp(position.Y, work.Y, work.Y + Math.Max(0, work.Height - size.Height));
         AppWindow.Move(position);
+    }
+
+    internal void OnWindowActivated(object sender, WindowActivatedEventArgs e)
+    {
+        if (e.WindowActivationState != WindowActivationState.Deactivated ||
+            !AppWindow.IsVisible || !App.Settings.HideMainWindowOnDeactivate || _savingImage) return;
+
+        // 主窗口和设置等窗口交接焦点时，先收到失活事件，等本轮消息处理完再判断前台归属。
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            if (!AppWindow.IsVisible || !App.Settings.HideMainWindowOnDeactivate || _savingImage) return;
+            Win32.GetWindowThreadProcessId(Win32.GetForegroundWindow(), out var pid);
+            if (pid != Win32.GetCurrentProcessId()) HideMainWindow();
+        });
     }
 
     private void HideMainWindow()

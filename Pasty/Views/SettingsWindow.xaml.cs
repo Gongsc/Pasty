@@ -3,26 +3,21 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Pasty.Models;
 using Pasty.Services;
-using Windows.Graphics;
-using WinRT.Interop;
 
 namespace Pasty.Views;
 
 public sealed partial class SettingsWindow : Window
 {
     private bool _loading = true;
-    private readonly IntPtr _hwnd;
     private Button? _recordingHotkeyButton;
 
     public SettingsWindow()
     {
         InitializeComponent();
-        _hwnd = WindowNative.GetWindowHandle(this);
         Title = Localization.Get("SettingsTitle");
         ExtendsContentIntoTitleBar = true;
         AppWindow.SetIcon(App.IconPath);
         SetTitleBar(AppTitleBar);
-        AppWindow.Resize(Scaled(640, 780));
         WindowThemeService.ApplyCaptionButtonColors(AppWindow, RootGrid.ActualTheme);
         RootGrid.ActualThemeChanged += (s, e) =>
             WindowThemeService.ApplyCaptionButtonColors(AppWindow, RootGrid.ActualTheme);
@@ -74,18 +69,6 @@ public sealed partial class SettingsWindow : Window
 
     /// <summary>历史为空时“清空全部历史”没有任何事可做，置灰比点了没反应清楚。</summary>
     private void UpdateClearButton() => ClearButton.IsEnabled = App.ViewModel.TotalCount > 0;
-
-    /// <summary>
-    /// 把逻辑尺寸换算成当前显示器的物理像素。AppWindow.Resize 收的是物理像素，
-    /// 以前直接传 640×780，在 150% 缩放下窗口只有 427×520 逻辑像素，
-    /// 右侧的下拉框和开关会被挤出可见区域。
-    /// </summary>
-    private SizeInt32 Scaled(int width, int height)
-    {
-        var scale = Win32.GetDpiForWindow(_hwnd) / 96.0;
-        if (scale <= 0) scale = 1;
-        return new SizeInt32((int)Math.Round(width * scale), (int)Math.Round(height * scale));
-    }
 
     private readonly WindowStyle _style = new();
 

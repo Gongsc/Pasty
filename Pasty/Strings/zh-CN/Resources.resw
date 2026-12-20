@@ -76,7 +76,7 @@
   <data name="SettingsStartupDescription.Text" xml:space="preserve"><value>登录 Windows 后在后台运行</value></data>
   <data name="SettingsStartupToggle.AutomationProperties.Name" xml:space="preserve"><value>开机自动启动</value></data>
   <data name="SettingsHideMainWindowTitle.Text" xml:space="preserve"><value>主窗口失焦自动关闭</value></data>
-  <data name="SettingsHideMainWindowDescription.Text" xml:space="preserve"><value>切换到其他窗口时自动隐藏到托盘</value></data>
+  <data name="SettingsHideMainWindowDescription.Text" xml:space="preserve"><value>切换到其他应用时自动将主窗口隐藏到托盘</value></data>
   <data name="SettingsHideMainWindowToggle.AutomationProperties.Name" xml:space="preserve"><value>主窗口失焦自动关闭</value></data>
   <data name="AppearanceSection.Text" xml:space="preserve"><value>外观</value></data>
   <data name="StyleTitle.Text" xml:space="preserve"><value>界面风格</value></data>

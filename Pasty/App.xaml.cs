@@ -1,8 +1,11 @@
 using Microsoft.UI.Dispatching;
+using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Pasty.Models;
 using Pasty.Services;
 using Pasty.Views;
+using Windows.Graphics;
+using WinRT.Interop;
 
 namespace Pasty;
 
@@ -107,6 +110,7 @@ public partial class App : Application
         if (_settingsWindow == null)
         {
             _settingsWindow = new SettingsWindow();
+            PrepareSecondaryWindow(_settingsWindow, 640, 780);
             _settingsWindow.Closed += (s, e) => _settingsWindow = null;
         }
         _settingsWindow.Activate();
@@ -118,10 +122,33 @@ public partial class App : Application
         if (_aboutWindow == null)
         {
             _aboutWindow = new AboutWindow();
+            PrepareSecondaryWindow(_aboutWindow, 460, 400);
             _aboutWindow.Closed += (s, e) => _aboutWindow = null;
         }
         _aboutWindow.Activate();
         ApplyTheme();
+    }
+
+    private void PrepareSecondaryWindow(Window window, int width, int height)
+    {
+        // 从设置或关于切到外部应用时，主窗口已经失焦，需由当前窗口接续处理。
+        if (_mainWindow != null) window.Activated += _mainWindow.OnWindowActivated;
+
+        var target = window.AppWindow;
+        var area = _mainWindow?.AppWindow is { IsVisible: true } main
+            ? DisplayArea.GetFromWindowId(main.Id, DisplayAreaFallback.Nearest)
+            : Win32.GetCursorPos(out var cursor)
+                ? DisplayArea.GetFromPoint(new PointInt32(cursor.X, cursor.Y), DisplayAreaFallback.Nearest)
+                : DisplayArea.Primary;
+        var work = area.WorkArea;
+
+        // 首次显示前先移到目标屏再取 DPI。小屏上限制窗口大小，避免底部控件被任务栏遮住。
+        target.Move(new PointInt32(work.X, work.Y));
+        var dpi = Win32.GetDpiForWindow(WindowNative.GetWindowHandle(window));
+        var scale = dpi == 0 ? 1 : dpi / 96.0;
+        var w = Math.Min(work.Width, (int)Math.Round(width * scale));
+        var h = Math.Min(work.Height, (int)Math.Round(height * scale));
+        target.MoveAndResize(new RectInt32(work.X + (work.Width - w) / 2, work.Y + (work.Height - h) / 2, w, h));
     }
 
     public static void ApplyTheme()
