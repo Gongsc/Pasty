@@ -90,14 +90,24 @@
                         <Style TargetType="ToggleButton">
                             <Setter Property="HorizontalAlignment" Value="Stretch" />
                             <Setter Property="Padding" Value="4,4" />
-                            <Setter Property="FontSize" Value="13" />
+                            <Setter Property="MinHeight" Value="34" />
                         </Style>
                     </Grid.Resources>
-                    <ToggleButton Grid.Column="0" x:Uid="FilterAll" Tag="All" Content="全部" IsChecked="True" Click="TypeFilter_Click" />
-                    <ToggleButton Grid.Column="1" x:Uid="FilterText" Tag="Text" Content="文字" Click="TypeFilter_Click" />
-                    <ToggleButton Grid.Column="2" x:Uid="FilterImage" Tag="Image" Content="图片" Click="TypeFilter_Click" />
-                    <ToggleButton Grid.Column="3" x:Uid="FilterLink" Tag="Link" Content="链接" Click="TypeFilter_Click" />
-                    <ToggleButton Grid.Column="4" x:Uid="FilterFile" Tag="File" Content="文件" Click="TypeFilter_Click" />
+                    <ToggleButton Grid.Column="0" x:Uid="FilterAll" Tag="All" IsChecked="True" Click="TypeFilter_Click">
+                        <FontIcon FontFamily="{ThemeResource SymbolThemeFontFamily}" Glyph="&#xE80A;" FontSize="17" />
+                    </ToggleButton>
+                    <ToggleButton Grid.Column="1" x:Uid="FilterText" Tag="Text" Click="TypeFilter_Click">
+                        <FontIcon FontFamily="{ThemeResource SymbolThemeFontFamily}" Glyph="&#xE8C1;" FontSize="17" />
+                    </ToggleButton>
+                    <ToggleButton Grid.Column="2" x:Uid="FilterImage" Tag="Image" Click="TypeFilter_Click">
+                        <FontIcon FontFamily="{ThemeResource SymbolThemeFontFamily}" Glyph="&#xE8B9;" FontSize="17" />
+                    </ToggleButton>
+                    <ToggleButton Grid.Column="3" x:Uid="FilterLink" Tag="Link" Click="TypeFilter_Click">
+                        <FontIcon FontFamily="{ThemeResource SymbolThemeFontFamily}" Glyph="&#xE71B;" FontSize="17" />
+                    </ToggleButton>
+                    <ToggleButton Grid.Column="4" x:Uid="FilterFile" Tag="File" Click="TypeFilter_Click">
+                        <FontIcon FontFamily="{ThemeResource SymbolThemeFontFamily}" Glyph="&#xE8A5;" FontSize="17" />
+                    </ToggleButton>
                 </Grid>
                 <ListView
                     x:Name="ItemsList" x:Uid="MainItemsList" Grid.Row="2"

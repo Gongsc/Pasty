@@ -10,11 +10,16 @@
   <data name="MainSettingsText.Text" xml:space="preserve"><value>Settings</value></data>
   <data name="MainSearchBox.PlaceholderText" xml:space="preserve"><value>Search clipboard history…</value></data>
   <data name="MainSearchBox.AutomationProperties.Name" xml:space="preserve"><value>Search clipboard history</value></data>
-  <data name="FilterAll.Content" xml:space="preserve"><value>All</value></data>
-  <data name="FilterText.Content" xml:space="preserve"><value>Text</value></data>
-  <data name="FilterImage.Content" xml:space="preserve"><value>Images</value></data>
-  <data name="FilterLink.Content" xml:space="preserve"><value>Links</value></data>
-  <data name="FilterFile.Content" xml:space="preserve"><value>Files</value></data>
+  <data name="FilterAll.AutomationProperties.Name" xml:space="preserve"><value>All</value></data>
+  <data name="FilterAll.ToolTipService.ToolTip" xml:space="preserve"><value>All</value></data>
+  <data name="FilterText.AutomationProperties.Name" xml:space="preserve"><value>Text</value></data>
+  <data name="FilterText.ToolTipService.ToolTip" xml:space="preserve"><value>Text</value></data>
+  <data name="FilterImage.AutomationProperties.Name" xml:space="preserve"><value>Images</value></data>
+  <data name="FilterImage.ToolTipService.ToolTip" xml:space="preserve"><value>Images</value></data>
+  <data name="FilterLink.AutomationProperties.Name" xml:space="preserve"><value>Links</value></data>
+  <data name="FilterLink.ToolTipService.ToolTip" xml:space="preserve"><value>Links</value></data>
+  <data name="FilterFile.AutomationProperties.Name" xml:space="preserve"><value>Files</value></data>
+  <data name="FilterFile.ToolTipService.ToolTip" xml:space="preserve"><value>Files</value></data>
   <data name="MainItemsList.AutomationProperties.Name" xml:space="preserve"><value>Clipboard history</value></data>
   <data name="MainRowPin.AutomationProperties.Name" xml:space="preserve"><value>Pin / unpin</value></data>
   <data name="MainRowPin.ToolTipService.ToolTip" xml:space="preserve"><value>Pin / unpin</value></data>

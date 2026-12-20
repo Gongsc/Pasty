@@ -55,14 +55,12 @@ public sealed partial class MainWindow
                 tab.BorderThickness = new Thickness(0, 0, 0, 3);
                 tab.CornerRadius = default;
                 tab.Padding = new Thickness(2, 7, 2, 7);
-                tab.FontWeight = Microsoft.UI.Text.FontWeights.SemiBold;
             }
             else
             {
                 tab.ClearValue(Control.BorderThicknessProperty);
                 tab.ClearValue(Control.CornerRadiusProperty);
                 tab.ClearValue(Control.PaddingProperty);
-                tab.ClearValue(Control.FontWeightProperty);
             }
         }
 
