@@ -35,13 +35,12 @@ public sealed partial class MainWindow
 
     private void ArrangeStyle(bool warm)
     {
-        TitleStrip.BorderThickness = warm ? new Thickness(0, 0, 0, 1) : default;
+        TitleDivider.Visibility = WarmVisibility();
         Logo.Width = Logo.Height = warm ? 30 : 22;
         Board.Fill = CachedBrush(warm ? Color.FromArgb(255, 226, 71, 14) : Color.FromArgb(255, 0, 103, 192));
         LogoClip.Fill = warm ? Board.Fill : CachedBrush(Color.FromArgb(255, 138, 151, 165));
         Wordmark.FontSize = warm ? 21 : 12;
         Wordmark.FontWeight = warm ? Microsoft.UI.Text.FontWeights.Bold : Microsoft.UI.Text.FontWeights.Normal;
-        SettingsLabel.Visibility = warm ? Visibility.Collapsed : Visibility.Visible;
         Workspace.Padding = warm ? default : new Thickness(10, 4, 10, 10);
         HistoryWidth.Width = new GridLength(warm ? 380 : 340);
         HistoryPane.Padding = warm ? new Thickness(14, 10, 14, 6) : default;
@@ -77,7 +76,7 @@ public sealed partial class MainWindow
 
         PreviewPane.Margin = warm ? new Thickness(20, 12, 20, 16) : new Thickness(4, 6, 0, 0);
         PreviewTitle.FontSize = warm ? 18 : 14;
-        SaveImageLabel.Visibility = SettingsLabel.Visibility;
+        SaveImageLabel.Visibility = warm ? Visibility.Collapsed : Visibility.Visible;
         SaveImageIcon.Glyph = warm ? "\uE896" : "\uE792";
         SaveImageIcon.FontSize = warm ? 16 : 13;
         foreach (var tool in ImageToolbar.Children.OfType<Button>().Append(SaveImageButton).Append(EditPreviewButton))

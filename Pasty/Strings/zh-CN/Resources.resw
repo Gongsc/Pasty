@@ -7,7 +7,7 @@
   <data name="MainThemeButton.AutomationProperties.Name" xml:space="preserve"><value>切换亮色 / 深色</value></data>
   <data name="MainThemeToolTip.Content" xml:space="preserve"><value>切换亮色 / 深色</value></data>
   <data name="MainSettingsButton.AutomationProperties.Name" xml:space="preserve"><value>设置</value></data>
-  <data name="MainSettingsText.Text" xml:space="preserve"><value>设置</value></data>
+  <data name="MainSettingsButton.ToolTipService.ToolTip" xml:space="preserve"><value>设置</value></data>
   <data name="MainSearchBox.PlaceholderText" xml:space="preserve"><value>搜索剪贴板历史…</value></data>
   <data name="MainSearchBox.AutomationProperties.Name" xml:space="preserve"><value>搜索剪贴板历史</value></data>
   <data name="FilterAll.AutomationProperties.Name" xml:space="preserve"><value>全部</value></data>

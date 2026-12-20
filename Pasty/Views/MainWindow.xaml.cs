@@ -49,6 +49,7 @@ public sealed partial class MainWindow : Window
         ExtendsContentIntoTitleBar = true;
         AppWindow.SetIcon(App.IconPath);
         SetTitleBar(AppTitleBar);
+        AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
         AppWindow.Resize(Scaled(WindowWidth, WindowHeight));
 
         _rows.CollectionChanged += (s, e) => { };
@@ -82,12 +83,13 @@ public sealed partial class MainWindow : Window
             if (!_applyingStyle) RefreshTheme();
         };
         WindowThemeService.ApplyCaptionButtonColors(AppWindow, RootGrid.ActualTheme);
-        UpdateCaptionInset();
+        UpdateCaptionLayout();
+        RootGrid.Loaded += (_, _) => UpdateCaptionLayout();
         // 预留宽度问系统要、不要假定是 138：最大化和系统按钮宽度的变化都会改这个值，
         // 而首次布局完成之前它还是 0。位置/尺寸一变就重算，否则设置按钮会被压在关闭按钮底下
         AppWindow.Changed += (s, e) =>
         {
-            if (e.DidSizeChange || e.DidPositionChange) UpdateCaptionInset();
+            if (e.DidSizeChange || e.DidPositionChange) UpdateCaptionLayout();
         };
     }
 
@@ -103,12 +105,16 @@ public sealed partial class MainWindow : Window
     /// RightInset 是物理像素，Margin 收的是逻辑像素，中间要除以 DPI 缩放；
     /// 首次布局完成前它是 0，这时退回 138（标准三枚按钮的逻辑宽度）。
     /// </summary>
-    private void UpdateCaptionInset()
+    private void UpdateCaptionLayout()
     {
         var scale = Win32.GetDpiForWindow(_hwnd) / 96.0;
         if (scale <= 0) scale = 1;
-        var inset = AppWindow.TitleBar.RightInset / scale;
-        TitleBarActions.Margin = new Thickness(0, 0, inset > 0 ? inset : 138, 0);
+        var bar = AppWindow.TitleBar;
+        var inset = bar.RightInset > 0 ? bar.RightInset / scale : 138;
+        TitleBarActions.Margin = new Thickness(0, 0, inset, 0);
+        ThemeButton.Width = SettingsButton.Width = inset / 3;
+        // 系统可能仍采用标准高度，按实际高度居中，切换显示器时也重新换算。
+        if (bar.Height > 0) TitleRow.Height = new GridLength(bar.Height / scale);
     }
 
     // ---------- 显示与隐藏 ----------

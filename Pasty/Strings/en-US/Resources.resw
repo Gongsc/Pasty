@@ -7,7 +7,7 @@
   <data name="MainThemeButton.AutomationProperties.Name" xml:space="preserve"><value>Switch light / dark theme</value></data>
   <data name="MainThemeToolTip.Content" xml:space="preserve"><value>Switch light / dark theme</value></data>
   <data name="MainSettingsButton.AutomationProperties.Name" xml:space="preserve"><value>Settings</value></data>
-  <data name="MainSettingsText.Text" xml:space="preserve"><value>Settings</value></data>
+  <data name="MainSettingsButton.ToolTipService.ToolTip" xml:space="preserve"><value>Settings</value></data>
   <data name="MainSearchBox.PlaceholderText" xml:space="preserve"><value>Search clipboard history…</value></data>
   <data name="MainSearchBox.AutomationProperties.Name" xml:space="preserve"><value>Search clipboard history</value></data>
   <data name="FilterAll.AutomationProperties.Name" xml:space="preserve"><value>All</value></data>
