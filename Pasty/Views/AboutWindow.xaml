@@ -11,14 +11,16 @@
         </Grid.RowDefinitions>
 
         <Grid x:Name="AppTitleBar">
-            <TextBlock x:Uid="AboutWindowTitle" Text="关于 Pasty" FontSize="12" Margin="14,0,0,0" VerticalAlignment="Center" />
+            <TextBlock x:Name="Heading" x:Uid="AboutWindowTitle" Text="关于 Pasty" FontSize="12" Margin="14,0,0,0" VerticalAlignment="Center" />
         </Grid>
 
-        <Border Grid.Row="1" Margin="20,8,20,20" Padding="24,20"
+        <Border x:Name="AboutCard" Grid.Row="1" Margin="20,8,20,20" Padding="24,20"
                 CornerRadius="10" BorderThickness="1"
                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                 Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
             <StackPanel HorizontalAlignment="Center" Spacing="8">
+                <ContentControl x:Name="MonoBrand" Template="{StaticResource MonoLogo}" Width="62" Height="62"
+                                IsTabStop="False" HorizontalAlignment="Center" Visibility="Collapsed" />
                 <Image x:Name="AboutIcon" x:Uid="AboutIcon" Width="72" Height="72" Margin="0,0,0,2"
                        AutomationProperties.Name="Pasty 图标" />
                 <TextBlock Text="Pasty" FontSize="24" FontWeight="SemiBold" HorizontalAlignment="Center" />

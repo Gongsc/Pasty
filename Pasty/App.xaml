@@ -7,19 +7,33 @@
             <ResourceDictionary.ThemeDictionaries>
                 <ResourceDictionary x:Key="Light">
                     <SolidColorBrush x:Key="WarmPage" Color="#F6F0E9" />
+                    <SolidColorBrush x:Key="ShadcnPage" Color="#FAFAFA" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Dark">
                     <SolidColorBrush x:Key="WarmPage" Color="#292624" />
+                    <SolidColorBrush x:Key="ShadcnPage" Color="#18181B" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="HighContrast">
                     <SolidColorBrush x:Key="WarmPage" Color="{ThemeResource SystemColorWindowColor}" />
+                    <SolidColorBrush x:Key="ShadcnPage" Color="{ThemeResource SystemColorWindowColor}" />
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
             <ResourceDictionary.MergedDictionaries>
                 <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
             </ResourceDictionary.MergedDictionaries>
+            <ControlTemplate x:Key="MonoLogo" TargetType="ContentControl">
+                <Viewbox>
+                    <Grid Width="32" Height="32" CornerRadius="7" Background="{ThemeResource TextFillColorPrimaryBrush}">
+                        <Path Stroke="{ThemeResource ShadcnPage}" StrokeThickness="1.6" StrokeLineJoin="Round"
+                              Data="M12,8 H10 Q8,8 8,10 V24 Q8,26 10,26 H22 Q24,26 24,24 V10 Q24,8 22,8 H20 M12,6 H20 V10 H12 Z M12,17 L15,20 L20,15" />
+                    </Grid>
+                </Viewbox>
+            </ControlTemplate>
             <Style x:Key="ClassicPageStyle" TargetType="Grid">
                 <Setter Property="Background" Value="{ThemeResource ApplicationPageBackgroundThemeBrush}" />
+            </Style>
+            <Style x:Key="ShadcnPageStyle" TargetType="Grid">
+                <Setter Property="Background" Value="{ThemeResource ShadcnPage}" />
             </Style>
             <Style x:Key="WarmPageStyle" TargetType="Grid">
                 <Setter Property="Background" Value="{ThemeResource WarmPage}" />

@@ -32,7 +32,7 @@ public sealed partial class SettingsWindow : Window
         OverrideToggle.IsOn = App.Settings.OverrideCtrlV;
         StartupToggle.IsOn = StartupService.IsEnabled();
         HideMainWindowOnDeactivateToggle.IsOn = App.Settings.HideMainWindowOnDeactivate;
-        SelectByTag(StyleCombo, App.Settings.UseWarmStyle ? "Warm" : "WinUI");
+        SelectByTag(StyleCombo, App.Settings.Style);
         SelectByTag(ThemeCombo, App.Settings.Theme);
         SelectByTag(LanguageCombo, Localization.CurrentLanguage);
         _loading = false;
@@ -80,22 +80,23 @@ public sealed partial class SettingsWindow : Window
         _loading = false;
         if (!_style.Apply(RootGrid, theme)) return;
 
-        var warm = App.Settings.UseWarmStyle;
-        WindowHeading.FontSize = warm ? 18 : 12;
-        WindowHeading.FontWeight = warm ? Microsoft.UI.Text.FontWeights.Bold : Microsoft.UI.Text.FontWeights.Normal;
-        BrandLine.Visibility = warm ? Visibility.Visible : Visibility.Collapsed;
-        Sections.HorizontalAlignment = warm ? HorizontalAlignment.Center : HorizontalAlignment.Left;
+        var modern = WindowStyle.UsesSplitLayout;
+        WindowHeading.FontSize = modern ? 18 : 12;
+        WindowHeading.FontWeight = modern ? Microsoft.UI.Text.FontWeights.Bold : Microsoft.UI.Text.FontWeights.Normal;
+        MonoBrand.Visibility = WindowStyle.IsShadcn ? Visibility.Visible : Visibility.Collapsed;
+        BrandLine.Visibility = App.Settings.Style == InterfaceStyle.Warm ? Visibility.Visible : Visibility.Collapsed;
+        Sections.HorizontalAlignment = modern ? HorizontalAlignment.Center : HorizontalAlignment.Left;
         foreach (var section in Sections.Children.OfType<Border>())
         {
-            section.CornerRadius = new CornerRadius(warm ? 12 : 8);
-            section.Padding = warm ? new Thickness(18, 14, 18, 14) : new Thickness(16, 10, 16, 10);
+            section.CornerRadius = new CornerRadius(App.Settings.Style == InterfaceStyle.Warm ? 12 : 8);
+            section.Padding = modern ? new Thickness(18, 14, 18, 14) : new Thickness(16, 10, 16, 10);
         }
     }
 
     private void Style_Changed(object sender, SelectionChangedEventArgs e)
     {
         if (_loading || StyleCombo.SelectedItem is not ComboBoxItem item) return;
-        App.Settings.UseWarmStyle = (string)item.Tag == "Warm";
+        App.Settings.Style = Enum.Parse<InterfaceStyle>((string)item.Tag);
         Save();
         App.ApplyTheme();
     }

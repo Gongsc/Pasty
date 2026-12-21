@@ -3,6 +3,9 @@ using System.Text.Json;
 
 namespace Pasty.Models;
 
+// 枚举值会写入 settings.json，新增风格时保留已有编号。
+public enum InterfaceStyle { Warm = 0, WinUI = 1, Shadcn = 2 }
+
 public class AppSettings
 {
     public const uint MOD_ALT = 0x1, MOD_CONTROL = 0x2, MOD_SHIFT = 0x4, MOD_WIN = 0x8;
@@ -23,7 +26,7 @@ public class AppSettings
     public bool HideMainWindowOnDeactivate { get; set; } = true;
     public int? MainWindowX { get; set; }
     public int? MainWindowY { get; set; }
-    public bool UseWarmStyle { get; set; } = true;     // 界面风格与系统、浅色、深色三种模式独立
+    public InterfaceStyle Style { get; set; } = InterfaceStyle.Warm;
     public int Theme { get; set; } = 0;                  // 0 跟随系统 1 浅色 2 深色
     public string Language { get; set; } = string.Empty; // 空值首次启动时：中文系统用中文，其余系统用英文
 
@@ -35,8 +38,16 @@ public class AppSettings
     {
         try
         {
-            if (File.Exists(FilePath))
-                return JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(FilePath)) ?? new AppSettings();
+            if (!File.Exists(FilePath)) return new AppSettings();
+            using var doc = JsonDocument.Parse(File.ReadAllText(FilePath));
+            var root = doc.RootElement;
+            var settings = root.Deserialize<AppSettings>() ?? new AppSettings();
+            // 旧配置只用布尔值保存两种风格。下次保存时统一写入 Style，避免两个字段互相覆盖。
+            if (!root.TryGetProperty(nameof(Style), out _) &&
+                root.TryGetProperty("UseWarmStyle", out var warm) && warm.ValueKind == JsonValueKind.False)
+                settings.Style = InterfaceStyle.WinUI;
+            if (!Enum.IsDefined(settings.Style)) settings.Style = InterfaceStyle.Warm;
+            return settings;
         }
         catch { /* 损坏时使用默认值 */ }
         return new AppSettings();

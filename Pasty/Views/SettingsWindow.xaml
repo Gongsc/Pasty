@@ -20,6 +20,8 @@
             </Grid.ColumnDefinitions>
             <Grid x:Name="AppTitleBar" Background="Transparent">
                 <StackPanel Orientation="Horizontal" Margin="14,0,0,0" Spacing="10" VerticalAlignment="Center">
+                    <ContentControl x:Name="MonoBrand" Template="{StaticResource MonoLogo}" Width="24" Height="24"
+                                    IsTabStop="False" HorizontalAlignment="Center" Visibility="Collapsed" />
                     <Border x:Name="BrandLine" Width="4" Height="20" CornerRadius="2" Background="{ThemeResource AccentFillColorDefaultBrush}" Visibility="Collapsed" />
                     <TextBlock x:Name="WindowHeading" x:Uid="SettingsWindowTitle" Text="Pasty — 设置" FontSize="12" VerticalAlignment="Center" />
                 </StackPanel>
@@ -42,6 +44,7 @@
                             <ComboBox x:Name="StyleCombo" x:Uid="StyleCombo" AutomationProperties.Name="界面风格"
                                       SelectionChanged="Style_Changed" Grid.Column="1" HorizontalAlignment="Stretch">
                                 <ComboBoxItem x:Uid="WarmStyle" Content="暖调极简" Tag="Warm" />
+                                <ComboBoxItem x:Uid="ShadcnStyle" Content="Shadcn · 黑白极简" Tag="Shadcn" />
                                 <ComboBoxItem x:Uid="ClassicStyle" Content="WinUI" Tag="WinUI" />
                             </ComboBox>
                         </Grid>

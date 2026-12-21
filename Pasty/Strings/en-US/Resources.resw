@@ -82,6 +82,7 @@
   <data name="StyleTitle.Text" xml:space="preserve"><value>Interface style</value></data>
   <data name="StyleCombo.AutomationProperties.Name" xml:space="preserve"><value>Interface style</value></data>
   <data name="WarmStyle.Content" xml:space="preserve"><value>Warm Minimal</value></data>
+  <data name="ShadcnStyle.Content" xml:space="preserve"><value>Shadcn · Mono</value></data>
   <data name="ClassicStyle.Content" xml:space="preserve"><value>WinUI</value></data>
   <data name="SettingsThemeTitle.Text" xml:space="preserve"><value>Color mode</value></data>
   <data name="SettingsThemeDescription.Text" xml:space="preserve"><value>Light / dark / system; the title bar button switches it at any time</value></data>

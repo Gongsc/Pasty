@@ -87,6 +87,41 @@ public sealed partial class MainWindow
     private void MarkTool_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (MarkLayer != null) MarkLayer.IsHitTestVisible = MarkTool.SelectedIndex > 0;
+        if (WindowStyle.IsShadcn && MarkMenuButton?.Flyout != null) UpdateMarkMenu();
+    }
+
+    private void UpdateMarkMenu()
+    {
+        // 复用下拉框的本地化文案和选中项，切换风格时正在使用的标注工具不会变化。
+        if (MarkMenuButton.Flyout == null)
+        {
+            var menu = new MenuFlyout();
+            foreach (ComboBoxItem tool in MarkTool.Items)
+            {
+                var option = new ToggleMenuFlyoutItem { Text = (string)tool.Content };
+                option.Click += (_, _) =>
+                {
+                    MarkTool.SelectedItem = tool;
+                    option.IsChecked = true;
+                };
+                menu.Items.Add(option);
+            }
+            MarkMenuButton.Flyout = menu;
+        }
+        var items = ((MenuFlyout)MarkMenuButton.Flyout).Items;
+        for (int i = 0; i < items.Count; i++)
+            ((ToggleMenuFlyoutItem)items[i]).IsChecked = i == MarkTool.SelectedIndex;
+        MarkMenuIcon.Visibility = MarkTool.SelectedIndex == 0 ? Visibility.Visible : Visibility.Collapsed;
+        MaskIcon.Visibility = MarkTool.SelectedIndex == 1 ? Visibility.Visible : Visibility.Collapsed;
+        RectangleIcon.Visibility = MarkTool.SelectedIndex == 2 ? Visibility.Visible : Visibility.Collapsed;
+        EllipseIcon.Visibility = MarkTool.SelectedIndex == 3 ? Visibility.Visible : Visibility.Collapsed;
+        // 标注时露出原图四角，确保边缘像素也能检查和打码。
+        ImageSurface.CornerRadius = new CornerRadius(MarkTool.SelectedIndex == 0 ? 10 : 0);
+        if (MarkTool.SelectedItem is ComboBoxItem selected)
+        {
+            ToolTipService.SetToolTip(MarkMenuButton, selected.Content);
+            Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(MarkMenuButton, (string)selected.Content);
+        }
     }
 
     private void Mark_Pressed(object sender, PointerRoutedEventArgs e)

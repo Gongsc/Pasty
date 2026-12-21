@@ -10,6 +10,14 @@
     mc:Ignorable="d">
 
     <Grid x:Name="RootGrid" Style="{StaticResource ClassicPageStyle}">
+        <Grid.Resources>
+            <DataTemplate x:Key="FitIconTemplate">
+                <FontIcon Glyph="&#xE740;" FontSize="16" />
+            </DataTemplate>
+            <DataTemplate x:Key="UndoIconTemplate">
+                <FontIcon Glyph="&#xE7A7;" FontSize="16" />
+            </DataTemplate>
+        </Grid.Resources>
         <Grid.RowDefinitions>
             <RowDefinition x:Name="TitleRow" Height="48" />
             <RowDefinition Height="*" />
@@ -26,6 +34,8 @@
                     <!-- 与托盘/16px 应用图标同一套几何（L3，64 单位网格，见 tools/IconGen/Art.cs）。
                          Viewbox 取 22 而不是 18：图形只占网格的 48×52，这样实际显示出来才接近 18px。
                          暖调风格只更换板身和夹子的颜色，仍使用相同的剪影。 -->
+                    <ContentControl x:Name="MonoBrand" Template="{StaticResource MonoLogo}" Width="30" Height="30"
+                                    IsTabStop="False" HorizontalAlignment="Center" Visibility="Collapsed" />
                     <Viewbox x:Name="Logo" Width="22" Height="22">
                         <Canvas Width="64" Height="64">
                             <Rectangle x:Name="Board" Canvas.Left="8" Canvas.Top="8" Width="48" Height="48"
@@ -87,6 +97,8 @@
                          AutomationProperties.Name="搜索剪贴板历史" TextChanged="SearchBox_TextChanged" />
                 <FontIcon x:Name="SearchIcon" Glyph="&#xE721;" FontSize="15" IsHitTestVisible="False"
                           HorizontalAlignment="Left" Margin="12,4,0,8" Visibility="Collapsed" />
+                <Border x:Name="FilterTrack" Grid.Row="1" Margin="0,0,0,4" CornerRadius="9" Visibility="Collapsed"
+                        Background="{ThemeResource ControlAltFillColorSecondaryBrush}" />
                 <Grid x:Name="TypeFilters" Grid.Row="1" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" ColumnSpacing="5" Margin="0,0,0,4">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition />
@@ -106,7 +118,10 @@
                         <FontIcon FontFamily="{ThemeResource SymbolThemeFontFamily}" Glyph="&#xE80A;" FontSize="17" />
                     </ToggleButton>
                     <ToggleButton Grid.Column="1" x:Uid="FilterText" Tag="Text" Click="TypeFilter_Click">
-                        <FontIcon FontFamily="{ThemeResource SymbolThemeFontFamily}" Glyph="&#xE8C1;" FontSize="17" />
+                        <Grid>
+                            <TextBlock x:Name="TextFilterLetter" Text="T" FontSize="17" Visibility="Collapsed" />
+                            <FontIcon x:Name="TextFilterIcon" FontFamily="{ThemeResource SymbolThemeFontFamily}" Glyph="&#xE8C1;" FontSize="17" />
+                        </Grid>
                     </ToggleButton>
                     <ToggleButton Grid.Column="2" x:Uid="FilterImage" Tag="Image" Click="TypeFilter_Click">
                         <FontIcon FontFamily="{ThemeResource SymbolThemeFontFamily}" Glyph="&#xE8B9;" FontSize="17" />
@@ -123,6 +138,7 @@
                     Margin="0,0,0,6"
                     SelectionMode="Single"
                     AutomationProperties.Name="剪贴板历史"
+                    ContainerContentChanging="ItemsList_ContainerContentChanging"
                     SelectionChanged="ItemsList_SelectionChanged"
                     DoubleTapped="ItemsList_DoubleTapped">
                     <ListView.Resources>
@@ -132,7 +148,7 @@
                         <DataTemplate x:Key="HeaderTemplate" x:DataType="models:HeaderRow">
                             <StackPanel Orientation="Horizontal" Spacing="7" Margin="4,10,0,4">
                                 <FontIcon FontSize="14" Glyph="{x:Bind local:MainWindow.HeaderGlyph(Title)}"
-                                          Visibility="{x:Bind local:MainWindow.WarmVisibility()}" />
+                                          Visibility="{x:Bind local:MainWindow.SplitVisibility()}" />
                                 <TextBlock Text="{x:Bind local:MainWindow.HeaderTitle(Title)}" FontWeight="SemiBold"
                                            FontSize="{x:Bind local:MainWindow.HeaderSize()}"
                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
@@ -144,7 +160,9 @@
                                  真正的刷新靠 MainWindow.UpdateGroups() 整体重建 _rows
                                  （置顶/编辑/删除/清理都会走到），容器复用时模板会重新求值。
                                  主题切换也要重建一次：图标配色与置灰文字是代码里按当前窗口主题取的。 -->
-                            <Grid Margin="0,5" MinHeight="36">
+                            <Grid Margin="0,5" MinHeight="36" Background="Transparent"
+                                  PointerEntered="Row_PointerEntered" PointerExited="Row_PointerExited"
+                                  ToolTipService.ToolTip="{x:Bind local:MainWindow.RowDetails(MetaText)}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="Auto" />
@@ -156,7 +174,7 @@
                                      它们只能粘到支持接收文件的应用里。内容没了的条目同样没有，
                                      并且整行会变灰、图标换成警告三角。
                                      竖条外面套了一层定宽 Grid：它一隐藏，后面的图标就会左移，行就对不齐了。 -->
-                                <Grid Width="3" Margin="0,1" VerticalAlignment="Stretch">
+                                <Grid Width="3" Margin="{x:Bind local:MainWindow.MarkMargin()}" VerticalAlignment="Stretch">
                                     <Border CornerRadius="2" Background="{ThemeResource AccentFillColorDefaultBrush}"
                                             Visibility="{x:Bind local:MainWindow.DirectMarkVisibility(Readiness)}" />
                                 </Grid>
@@ -166,7 +184,7 @@
                                      标记颜色不跟着变。现在底色都写在 XAML 里走 ThemeResource，
                                      只由 Visibility 决定露哪一个；只有按内容类型取的那支画笔走代码
                                      （MainWindow.KindBrush 看本窗口的 ActualTheme 取色）。 -->
-                                <Grid Grid.Column="1" Width="28" Height="28" VerticalAlignment="Top" Margin="10,0,0,0"
+                                <Grid Grid.Column="1" Width="28" Height="28" VerticalAlignment="{x:Bind local:MainWindow.RowAlignment()}" Margin="10,0,0,0"
                                       ToolTipService.ToolTip="{x:Bind ReadinessHint}"
                                       AutomationProperties.Name="{x:Bind KindLabel}">
                                     <Border CornerRadius="5" Background="{ThemeResource ControlAltFillColorSecondaryBrush}"
@@ -184,7 +202,7 @@
                                         <Image Stretch="UniformToFill" Source="{x:Bind local:MainWindow.Thumbnail(ImagePath, Readiness)}" />
                                     </Border>
                                 </Grid>
-                                <StackPanel Grid.Column="2" Margin="10,0,6,0" VerticalAlignment="Top">
+                                <StackPanel Grid.Column="2" Margin="10,0,6,0" VerticalAlignment="{x:Bind local:MainWindow.RowAlignment()}">
                                     <!-- 标题写两份而不是绑 Foreground：WinUI 里把 Foreground 设成 null 不是
                                          “用默认色”，而是“没有画刷”——文字完全不画，只剩图标，
                                          看上去就是“历史内容全没了”。所以正常行用不带本地 Foreground 的
@@ -193,20 +211,26 @@
                                     <Grid>
                                         <TextBlock Text="{x:Bind PreviewText}" FontSize="{x:Bind local:MainWindow.RowSize()}" TextWrapping="Wrap"
                                                    Visibility="{x:Bind local:MainWindow.LiveTextVisibility(Readiness)}"
-                                                   MaxLines="2" TextTrimming="CharacterEllipsis" />
+                                                   MaxLines="{x:Bind local:MainWindow.RowLines()}" TextTrimming="CharacterEllipsis" />
                                         <TextBlock Text="{x:Bind PreviewText}" FontSize="{x:Bind local:MainWindow.RowSize()}" TextWrapping="Wrap"
                                                    Foreground="{ThemeResource TextFillColorTertiaryBrush}"
                                                    Visibility="{x:Bind local:MainWindow.DeadTextVisibility(Readiness)}"
-                                                   MaxLines="2" TextTrimming="CharacterEllipsis" />
+                                                   MaxLines="{x:Bind local:MainWindow.RowLines()}" TextTrimming="CharacterEllipsis" />
                                     </Grid>
-                                    <TextBlock Text="{x:Bind MetaText}" FontSize="10.5" Margin="0,3,0,0"
+                                    <TextBlock Text="{x:Bind MetaText}" Visibility="{x:Bind local:MainWindow.MetaVisibility(Readiness)}" FontSize="10.5" Margin="0,3,0,0"
                                                Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
                                 </StackPanel>
                                 <!-- 图标按钮的可访问名不能指望 ToolTip：ToolTipService.ToolTip 不会写
                                      AutomationProperties.Name，读屏软件念出来的是 FontIcon 里那个私用区字符。
                                      整组按钮原先用 Opacity=0.7 压暗，高对比度主题下 Opacity 照样生效，
                                      会把系统保证的对比度打掉，所以改成按图标取次级前景色。 -->
-                                <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="2" VerticalAlignment="Top">
+                                <TextBlock x:Name="RowTime" Grid.Column="3" VerticalAlignment="Center" FontSize="13"
+                                           Text="{x:Bind local:MainWindow.RowTimeText(LastUsedAt)}" Margin="0,0,6,0"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                           Visibility="{x:Bind local:MainWindow.TimeVisibility()}" />
+                                <StackPanel x:Name="RowActions" Grid.Column="3" Orientation="Horizontal" Spacing="2"
+                                            Visibility="{x:Bind local:MainWindow.ActionsVisibility()}"
+                                            VerticalAlignment="{x:Bind local:MainWindow.RowAlignment()}">
                                     <Button x:Name="RowActionButton" Click="RowAction_Click" Tag="{x:Bind}" Padding="5"
                                             Background="Transparent" BorderThickness="0"
                                             Visibility="{x:Bind local:MainWindow.RowActionVisibility(Type)}"
@@ -297,15 +321,16 @@
                         <Button x:Name="PasteButton" x:Uid="MainPasteButton" Click="PastePreview_Click" Style="{StaticResource AccentButtonStyle}"
                                 AutomationProperties.Name="粘贴">
                             <StackPanel Orientation="Horizontal" Spacing="6">
-                                <FontIcon FontFamily="{ThemeResource SymbolThemeFontFamily}" Glyph="&#xE77F;" FontSize="13" />
+                                <FontIcon x:Name="PasteIcon" FontFamily="{ThemeResource SymbolThemeFontFamily}" Glyph="&#xE77F;" FontSize="13" />
                                 <TextBlock x:Uid="MainPasteText" Text="粘贴" FontSize="12" />
+                                <FontIcon x:Name="ReturnIcon" Glyph="&#xE751;" FontSize="13" Visibility="Collapsed" />
                             </StackPanel>
                         </Button>
                         <Button x:Name="EditPreviewButton" x:Uid="MainEditButton" Click="EditPreview_Click" ToolTipService.ToolTip="编辑文字内容"
                                 AutomationProperties.Name="编辑">
                             <StackPanel Orientation="Horizontal" Spacing="6">
                                 <FontIcon FontFamily="{ThemeResource SymbolThemeFontFamily}" Glyph="&#xE70F;" FontSize="13" />
-                                <TextBlock x:Uid="MainEditText" Text="编辑" FontSize="12" />
+                                <TextBlock x:Name="EditLabel" x:Uid="MainEditText" Text="编辑" FontSize="12" />
                             </StackPanel>
                         </Button>
                     </StackPanel>
@@ -343,7 +368,8 @@
                                 <RowDefinition x:Name="ImageBottom" Height="*" />
                             </Grid.RowDefinitions>
                             <ScrollViewer x:Name="ImageTools" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
-                                <StackPanel x:Name="ImageToolbar" Orientation="Horizontal" Spacing="6">
+                                <StackPanel x:Name="ImageToolbar" Orientation="Horizontal" Spacing="6" CornerRadius="8"
+                                            BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}">
                                     <Button x:Name="ZoomOut" x:Uid="ImageZoomOut" Click="Zoom_Click" Padding="9,6">
                                         <FontIcon Glyph="&#xE71F;" FontSize="14" />
                                     </Button>
@@ -351,8 +377,17 @@
                                     <Button x:Name="ZoomIn" x:Uid="ImageZoomIn" Click="Zoom_Click" Padding="9,6">
                                         <FontIcon Glyph="&#xE8A3;" FontSize="14" />
                                     </Button>
+                                    <Border x:Name="FitSeparator" Width="1" Margin="3,6" Background="{ThemeResource DividerStrokeColorDefaultBrush}" Visibility="Collapsed" />
                                     <Button x:Name="FitImage" x:Uid="ImageFit" Content="适应窗口" Click="Zoom_Click" />
                                     <Border Width="1" Margin="6,4" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
+                                    <Button x:Name="MarkMenuButton" x:Uid="ImageTool" Padding="10,6" Visibility="Collapsed">
+                                        <Grid Width="16" Height="16">
+                                            <FontIcon x:Name="MarkMenuIcon" Glyph="&#xE70F;" FontSize="16" />
+                                            <Rectangle x:Name="MaskIcon" Margin="1,3" Fill="{ThemeResource TextFillColorPrimaryBrush}" Visibility="Collapsed" />
+                                            <Rectangle x:Name="RectangleIcon" Margin="1,2" Stroke="{ThemeResource TextFillColorPrimaryBrush}" StrokeThickness="1.5" Visibility="Collapsed" />
+                                            <Ellipse x:Name="EllipseIcon" Margin="1,2" Stroke="{ThemeResource TextFillColorPrimaryBrush}" StrokeThickness="1.5" Visibility="Collapsed" />
+                                        </Grid>
+                                    </Button>
                                     <ComboBox x:Name="MarkTool" x:Uid="ImageTool" SelectedIndex="0" MinWidth="112"
                                               SelectionChanged="MarkTool_SelectionChanged">
                                         <ComboBoxItem x:Uid="ImageView" Content="浏览 / 标注" />
@@ -360,6 +395,7 @@
                                         <ComboBoxItem x:Uid="ImageRect" Content="矩形" />
                                         <ComboBoxItem x:Uid="ImageOval" Content="椭圆" />
                                     </ComboBox>
+                                    <Border x:Name="UndoSeparator" Width="1" Margin="3,6" Background="{ThemeResource DividerStrokeColorDefaultBrush}" Visibility="Collapsed" />
                                     <Button x:Name="UndoMark" x:Uid="ImageUndo" Content="撤销" Click="UndoMark_Click" />
                                 </StackPanel>
                             </ScrollViewer>

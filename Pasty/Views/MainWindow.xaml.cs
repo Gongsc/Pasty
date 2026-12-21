@@ -267,6 +267,7 @@ public sealed partial class MainWindow : Window
             var hc = HighContrastTextBrush();
             if (hc != null) return hc;
         }
+        if (WindowStyle.IsShadcn) return CachedBrush(dark ? Microsoft.UI.Colors.White : Microsoft.UI.Colors.Black);
         return CachedBrush(kind.Color(dark));
     }
 
@@ -466,7 +467,7 @@ public sealed partial class MainWindow : Window
         EmptyHint.Text = EmptyHintDefault;
 
         PinPreview.Tag = DeletePreview.Tag = item;
-        PinPreview.Visibility = DeletePreview.Visibility = WarmVisibility();
+        PinPreview.Visibility = DeletePreview.Visibility = SplitVisibility();
         PreviewPinIcon.Glyph = item.PinGlyph;
         PreviewSource.Text = item.SourceText;
         PreviewType.Text = item.KindLabel;
@@ -478,7 +479,7 @@ public sealed partial class MainWindow : Window
         SaveImageButton.Visibility = item.Type == ClipType.Image ? Visibility.Visible : Visibility.Collapsed;
         SaveImageButton.IsEnabled = item.CanWriteToClipboard && !_savingImage;
         ToolTipService.SetToolTip(SaveImageButton, !item.CanWriteToClipboard ? item.ReadinessHint
-            : App.Settings.UseWarmStyle ? SaveImageLabel.Text : null);
+            : WindowStyle.UsesSplitLayout ? SaveImageLabel.Text : null);
         ToolTipService.SetToolTip(PasteButton, item.CanWriteToClipboard ? null : item.ReadinessHint);
         ToolTipService.SetToolTip(CopyButton, item.CanWriteToClipboard ? null : item.ReadinessHint);
 
@@ -491,7 +492,7 @@ public sealed partial class MainWindow : Window
                 break;
 
             case ClipType.Image when _imagePath != null:
-                if (App.Settings.UseWarmStyle) PreviewTitle.Text = Localization.Get("ImagePreviewTitle");
+                if (WindowStyle.UsesSplitLayout) PreviewTitle.Text = Localization.Get("ImagePreviewTitle");
                 EditPreviewButton.Visibility = Visibility.Collapsed;
                 break;
 

@@ -25,7 +25,20 @@ public sealed partial class AboutWindow : Window
     }
 
     private readonly WindowStyle _style = new();
-    public void ApplyTheme(ElementTheme theme) => _style.Apply(RootGrid, theme);
+    public void ApplyTheme(ElementTheme theme)
+    {
+        if (!_style.Apply(RootGrid, theme)) return;
+        bool mono = WindowStyle.IsShadcn;
+        MonoBrand.Visibility = mono ? Visibility.Visible : Visibility.Collapsed;
+        AboutIcon.Visibility = mono ? Visibility.Collapsed : Visibility.Visible;
+        Heading.FontSize = mono ? 16 : 12;
+        Heading.FontWeight = mono ? Microsoft.UI.Text.FontWeights.SemiBold : Microsoft.UI.Text.FontWeights.Normal;
+        AboutCard.CornerRadius = new CornerRadius(mono ? 8 : 10);
+        if (mono)
+            CheckUpdateButton.Style = (Style)Application.Current.Resources["AccentButtonStyle"];
+        else
+            CheckUpdateButton.ClearValue(FrameworkElement.StyleProperty);
+    }
 
     private async void ProjectLink_Click(object sender, RoutedEventArgs e)
         => await Launcher.LaunchUriAsync(UpdateService.ProjectUri);
