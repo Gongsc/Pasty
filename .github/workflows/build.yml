@@ -99,5 +99,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # 浅检出可能只保留提交，直接读取远程附注，避免发布页只显示提交标题。
+          $repo = "repos/$env:GITHUB_REPOSITORY"
+          $ref = gh api "$repo/git/ref/tags/$env:GITHUB_REF_NAME" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { throw "无法读取版本标签" }
+          $notesArgs = @('--generate-notes')
+          if ($ref.object.type -eq 'tag') {
+            $notes = Join-Path $env:RUNNER_TEMP 'release-notes.md'
+            gh api "$repo/git/tags/$($ref.object.sha)" --jq '.message' > $notes
+            if ($LASTEXITCODE -ne 0) { throw "无法读取标签附注" }
+            $notesArgs = @('--notes-file', $notes)
+          }
           gh release create $env:GITHUB_REF_NAME $env:INSTALLER `
-            --title "Pasty v$env:VERSION" --notes-from-tag
+            --title "Pasty v$env:VERSION" @notesArgs
