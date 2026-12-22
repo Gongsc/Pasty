@@ -14,6 +14,7 @@ public sealed class SingleInstanceService
 {
     private const string MutexName = "Pasty_SingleInstance";
     private const string WakeMessageName = "Pasty_Wake";
+    private readonly uint _exitMessage = Win32.RegisterWindowMessageW("Pasty_ExitForSetup");
 
     /// <summary>
     /// 互斥体句柄必须活到进程结束——一被 GC 回收（或显式释放）就等于把"唯一性"让出去，
@@ -52,6 +53,7 @@ public sealed class SingleInstanceService
 
     /// <summary>收到唤醒消息（在 UI 线程上，由 XAML 消息泵驱动）。</summary>
     public event Action? WakeRequested;
+    public event Action? ExitRequested;
 
     public SingleInstanceService(MessageWindow messageWindow)
     {
@@ -60,8 +62,13 @@ public sealed class SingleInstanceService
 
     private bool OnMessage(uint msg, IntPtr wParam, IntPtr lParam)
     {
-        if (msg != _wakeMessage) return false;
-        WakeRequested?.Invoke();
+        // 安装器不能直接关闭主窗口（只会隐藏到托盘），必须走正常退出路径以刷新索引。
+        if (msg == _exitMessage && msg != 0)
+            ExitRequested?.Invoke();
+        else if (msg == _wakeMessage && msg != 0)
+            WakeRequested?.Invoke();
+        else
+            return false;
         return true;
     }
 }

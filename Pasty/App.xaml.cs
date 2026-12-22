@@ -76,6 +76,7 @@ public partial class App : Application
         Hotkeys = new HotkeyService(MessageWindow);
         _singleInstance = new SingleInstanceService(MessageWindow);
         _singleInstance.WakeRequested += () => MainWindow.Current?.WakeUp();
+        _singleInstance.ExitRequested += Exit;
         _retention = new RetentionService(DispatcherQueue.GetForCurrentThread());
 
         var tray = new TrayIconService(MessageWindow);

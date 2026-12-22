@@ -28,6 +28,7 @@ project.assets.json
 AppPackages/
 BundleArtifacts/
 publish/
+installer-output/
 *.appx
 *.msix
 

@@ -3,55 +3,53 @@
     x:Class="Pasty.Views.TrayMenuWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-
-    <!-- 托盘菜单与主界面的卡片共用背景、描边和圆角资源；按钮沿用 WinUI Button 的
-         PointerOver/Pressed 状态，因此高亮强度也与主界面一致。根背景不能透明：
-         独立 WinUI 窗口的透明区域会露出黑色交换链，切换主题后尤其明显。 -->
-    <Grid x:Name="RootGrid"
-          Style="{StaticResource ClassicPageStyle}"
-          KeyDown="RootGrid_KeyDown">
-        <Border CornerRadius="10"
-                BorderThickness="1"
+    <Grid x:Name="RootGrid" Style="{StaticResource ClassicPageStyle}" KeyDown="RootGrid_KeyDown">
+        <Grid.Resources>
+            <Style TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+                <Setter Property="HorizontalAlignment" Value="Stretch" />
+                <Setter Property="HorizontalContentAlignment" Value="Left" />
+                <Setter Property="MinHeight" Value="34" />
+                <Setter Property="Padding" Value="10,5" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorPrimaryBrush}" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="CornerRadius" Value="5" />
+            </Style>
+            <Style TargetType="FontIcon">
+                <Setter Property="FontFamily" Value="{ThemeResource SymbolThemeFontFamily}" />
+                <Setter Property="FontSize" Value="15" />
+                <Setter Property="Width" Value="18" />
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+            </Style>
+        </Grid.Resources>
+        <Border x:Name="MenuSurface" CornerRadius="8" Padding="5" BorderThickness="1"
                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                Padding="6">
+                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
             <StackPanel Spacing="2">
-                <Button x:Name="OpenItem" x:Uid="TrayOpen" Click="Open_Click" Height="36"
-                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
-                        Background="Transparent" BorderThickness="0" CornerRadius="6"
-                        AutomationProperties.Name="打开主窗口">
+                <Button x:Name="OpenItem" x:Uid="TrayOpen" Click="Open_Click" AutomationProperties.Name="打开主窗口">
                     <StackPanel Orientation="Horizontal" Spacing="10">
-                        <FontIcon FontFamily="{ThemeResource SymbolThemeFontFamily}" Glyph="&#xE8A7;" FontSize="14" />
-                        <TextBlock x:Uid="TrayOpenText" Text="打开主窗口" FontSize="12.5" VerticalAlignment="Center" />
+                        <FontIcon Glyph="&#xE8A7;" />
+                        <TextBlock x:Uid="TrayOpenText" Text="打开主窗口" VerticalAlignment="Center" />
                     </StackPanel>
                 </Button>
-                <Button x:Uid="TraySettings" Click="Settings_Click" Height="36"
-                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
-                        Background="Transparent" BorderThickness="0" CornerRadius="6"
-                        AutomationProperties.Name="设置">
+                <Button x:Uid="TraySettings" Click="Settings_Click" AutomationProperties.Name="设置">
                     <StackPanel Orientation="Horizontal" Spacing="10">
-                        <FontIcon FontFamily="{ThemeResource SymbolThemeFontFamily}" Glyph="&#xE713;" FontSize="14" />
-                        <TextBlock x:Uid="TraySettingsText" Text="设置" FontSize="12.5" VerticalAlignment="Center" />
+                        <FontIcon Glyph="&#xE713;" />
+                        <TextBlock x:Uid="TraySettingsText" Text="设置" VerticalAlignment="Center" />
                     </StackPanel>
                 </Button>
-                <Button x:Uid="TrayAbout" Click="About_Click" Height="36"
-                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
-                        Background="Transparent" BorderThickness="0" CornerRadius="6"
-                        AutomationProperties.Name="关于">
+                <Button x:Uid="TrayAbout" Click="About_Click" AutomationProperties.Name="关于">
                     <StackPanel Orientation="Horizontal" Spacing="10">
-                        <FontIcon FontFamily="{ThemeResource SymbolThemeFontFamily}" Glyph="&#xE946;" FontSize="14" />
-                        <TextBlock x:Uid="TrayAboutText" Text="关于" FontSize="12.5" VerticalAlignment="Center" />
+                        <FontIcon Glyph="&#xE946;" />
+                        <TextBlock x:Uid="TrayAboutText" Text="关于" VerticalAlignment="Center" />
                     </StackPanel>
                 </Button>
-                <Border Height="1" Margin="8,3"
-                        Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
-                <Button x:Uid="TrayExit" Click="Exit_Click" Height="36"
-                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
-                        Background="Transparent" BorderThickness="0" CornerRadius="6"
-                        AutomationProperties.Name="退出">
+                <Border Height="1" Margin="6,3" Background="{ThemeResource DividerStrokeColorDefaultBrush}" />
+                <Button x:Uid="TrayExit" Click="Exit_Click" AutomationProperties.Name="退出">
                     <StackPanel Orientation="Horizontal" Spacing="10">
-                        <FontIcon FontFamily="{ThemeResource SymbolThemeFontFamily}" Glyph="&#xE8BB;" FontSize="14" />
-                        <TextBlock x:Uid="TrayExitText" Text="退出" FontSize="12.5" VerticalAlignment="Center" />
+                        <FontIcon Glyph="&#xE7E8;" />
+                        <TextBlock x:Uid="TrayExitText" Text="退出" VerticalAlignment="Center" />
                     </StackPanel>
                 </Button>
             </StackPanel>

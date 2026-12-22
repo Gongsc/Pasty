@@ -213,6 +213,24 @@ internal static class Win32
     [DllImport("user32.dll")]
     public static extern uint GetDpiForWindow(IntPtr hWnd);
 
+    [DllImport("gdi32.dll")]
+    private static extern IntPtr CreateRoundRectRgn(int left, int top, int right, int bottom, int width, int height);
+
+    [DllImport("user32.dll")]
+    private static extern int SetWindowRgn(IntPtr hwnd, IntPtr region, bool redraw);
+
+    [DllImport("gdi32.dll")]
+    private static extern bool DeleteObject(IntPtr obj);
+
+    public static void RoundWindow(IntPtr hwnd, int width, int height, int radius)
+    {
+        // GDI 的圆角区域不包含右、下边界，补一像素保留 XAML 的完整描边。
+        var region = CreateRoundRectRgn(0, 0, width + 1, height + 1, radius * 2, radius * 2);
+        // 成功后区域归系统所有，只有失败时才由调用方释放。
+        if (region != IntPtr.Zero && SetWindowRgn(hwnd, region, true) == 0)
+            DeleteObject(region);
+    }
+
     [StructLayout(LayoutKind.Sequential)]
     public struct POINT { public int X; public int Y; }
 
